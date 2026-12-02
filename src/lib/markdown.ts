@@ -3,6 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import { remark } from 'remark';
 import html from 'remark-html';
+import gfm from 'remark-gfm';
 import { processObsidianLinks } from './linkProcessor';
 import { renderLicenseSentinels } from './licenses';
 
@@ -69,7 +70,9 @@ function injectHeadingIds(htmlStr: string): string {
 export async function renderMarkdown(rawMarkdown: string): Promise<RenderResult> {
   const toc = extractToc(rawMarkdown);
   const linked = processObsidianLinks(rawMarkdown);
-  const processed = await remark().use(html).process(linked);
+  // GFM: tables, strikethrough, task lists and autolinked URLs, as on GitHub,
+  // where the same files are also read.
+  const processed = await remark().use(gfm).use(html).process(linked);
   const withIds = injectHeadingIds(processed.toString());
   return { html: renderLicenseSentinels(withIds), toc };
 }
