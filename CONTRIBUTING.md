@@ -18,7 +18,7 @@ org [`.github`](https://github.com/co-goods/.github) repo).
 ## Areas of contribution
 
 - **Code** — bug fixes, features, performance, accessibility, tests, refactors.
-- **Site content** — composed pages in `pages/` (e.g. home, about) and
+- **Site content** — composed pages in `site-pages/` (e.g. home, about) and
   site-specific section splices in `overlays/`.
 - **Bug reports & feature suggestions** — via GitHub issues.
 
@@ -45,7 +45,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/).
 ## Licensing
 
 **Your contribution's license (outbound).** **Code → [MIT](./LICENSE)**;
-**site content** (`pages/`, `overlays/`) → **CC-BY-SA-4.0**. You keep your
+**site content** (`site-pages/`, `overlays/`) → **CC-BY-SA-4.0**. You keep your
 copyright.
 
 **What we can accept (inbound).** Code under MIT (or a compatible permissive
