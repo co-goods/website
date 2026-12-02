@@ -4,11 +4,11 @@ import { Breadcrumb } from './atoms';
 
 interface CollectionIndexLayoutProps {
   data: IndexData;
-  // Full URL path segments (e.g. ['tags', 'network-effects']) — drives the breadcrumb.
+  // Full URL path segments (e.g. ['tags', 'network-effects']) - drives the breadcrumb.
   segments: string[];
   collectionName?: string;
   // When true, items are grouped under their `typeLabel` (e.g. "Wiki",
-  // "Paper") — used on concept hubs (tags / topics) so the kinds of content
+  // "Paper") - used on concept hubs (tags / topics) so the kinds of content
   // referencing a concept are visible at a glance.
   groupByType?: boolean;
 }

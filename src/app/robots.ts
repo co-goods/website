@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { indexablePaths } from '@/site.config';
 
 // Soft-launch indexing controls. Per-page `noindex,nofollow` meta tags (set by
-// the catch-all's `generateMetadata`) are the primary control — they're
+// the catch-all's `generateMetadata`) are the primary control - they're
 // honored even when robots.txt is permissive, and prevent pages from being
 // indexed even if external links point to them.
 //

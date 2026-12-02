@@ -27,7 +27,7 @@ const BARE_FENCE = /^```+\s*$/;
 function parseYamlProps(yamlText: string): Record<string, unknown> {
   if (!yamlText.trim()) return {};
   // Reuse gray-matter's YAML engine by wrapping the props in a front-matter
-  // envelope — avoids pulling in a second YAML dependency.
+  // envelope - avoids pulling in a second YAML dependency.
   const { data } = matter(`---\n${yamlText}\n---\n`);
   return data as Record<string, unknown>;
 }
@@ -61,7 +61,7 @@ export function parseSections(markdown: string, specs: SectionSpecMap): ParsedSe
     if (fence) {
       const info = fence[1].trim();
 
-      // Explicit close: ```/name — ends the current body-rich section.
+      // Explicit close: ```/name - ends the current body-rich section.
       if (info.startsWith('/')) {
         flush();
         i++;

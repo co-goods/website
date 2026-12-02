@@ -63,7 +63,7 @@ export default async function CatchAll({ params }: PageProps) {
   if (!resolved) notFound();
 
   // Plain-page standalones (manifesto, root CONTRIBUTING.md). Rendered via
-  // PlainPageLayout — title + body, no collection chrome.
+  // PlainPageLayout - title + body, no collection chrome.
   if (resolved.kind === 'standalone') {
     const parsed = await readAndRender(resolved.filepath);
     const mergedFrontmatter =
@@ -80,7 +80,7 @@ export default async function CatchAll({ params }: PageProps) {
     );
   }
 
-  // Docs root — render in the docs shell (sidebar tree + index listing).
+  // Docs root - render in the docs shell (sidebar tree + index listing).
   if (resolved.kind === 'umbrella' && resolved.name === 'docs') {
     const tree = getDocsTree();
     const cards = tree.groups.map(g => ({
@@ -100,14 +100,14 @@ export default async function CatchAll({ params }: PageProps) {
     );
   }
 
-  // Umbrella landings — /thinking, /resources, /research, /resources/library
+  // Umbrella landings - /thinking, /resources, /research, /resources/library
   if (resolved.kind === 'umbrella') {
     const data = getUmbrellaIndex(resolved.name);
     const reading = resolved.name === 'library' ? getLibraryReadingIndex() : undefined;
     return <UmbrellaLandingLayout name={resolved.name} data={data} reading={reading} />;
   }
 
-  // Derived filter views — /research/sources, /research/tags, /research/authors
+  // Derived filter views - /research/sources, /research/tags, /research/authors
   if (resolved.kind === 'derived') {
     if (resolved.view === 'research-sources') {
       const data = getResearchSourcesIndex();
@@ -164,7 +164,7 @@ export default async function CatchAll({ params }: PageProps) {
   }
 
   if (resolved.kind === 'index') {
-    // Docs collection / sub-collection index — docs shell + its listing.
+    // Docs collection / sub-collection index - docs shell + its listing.
     if (resolved.collection.urlPrefix.startsWith('/docs')) {
       const tree = getDocsTree();
       const group = findGroup(resolved.collection.name);
@@ -206,7 +206,7 @@ export default async function CatchAll({ params }: PageProps) {
   // resolved.kind === 'page'
 
   // Composed pages (the pages/ namespace) are authored as sections,
-  // same as the home page — render them through the section pipeline rather
+  // same as the home page - render them through the section pipeline rather
   // than as a markdown article.
   if (resolved.collection.name === 'pages') {
     const raw = fs.readFileSync(resolved.filepath, 'utf8');
@@ -236,7 +236,7 @@ export default async function CatchAll({ params }: PageProps) {
       ? { ...parsed.frontmatter, title: parsed.bodyTitle }
       : parsed.frontmatter;
 
-  // Docs article — the docs shell (sidebar tree, breadcrumbs, prev/next, TOC)
+  // Docs article - the docs shell (sidebar tree, breadcrumbs, prev/next, TOC)
   // around the prose body.
   if (resolved.collection.urlPrefix.startsWith('/docs')) {
     const tree = getDocsTree();
@@ -277,7 +277,7 @@ export default async function CatchAll({ params }: PageProps) {
     html: parsed.rendered.html,
     toc: parsed.rendered.toc,
     overlay,
-    // Collection items are content-repo files — offer the edit + discuss links.
+    // Collection items are content-repo files - offer the edit + discuss links.
     editUrl: editUrlForContentFile(resolved.filepath),
     discord:
       (typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ??

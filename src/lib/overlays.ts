@@ -11,9 +11,9 @@ import type { RenderedSection } from '@/components/sections/SectionRenderer';
 // at content/overlays/<collection-folder>/<slug>.md, mirroring the source path.
 //
 // The file is ordinary fenced-section markdown: each top-level section is one
-// spliced section. Splice metadata rides as reserved props on the section —
+// spliced section. Splice metadata rides as reserved props on the section -
 // `region` (where it lands), `position` (order within the region), and an
-// optional `name` anchor — which are stripped before the section's own props
+// optional `name` anchor - which are stripped before the section's own props
 // reach its component. This reuses the page-section vocabulary verbatim; there is
 // no second authoring mechanism.
 
@@ -26,7 +26,7 @@ type Region = 'top' | 'body' | 'sidebar' | 'bottom';
 const REGIONS: Region[] = ['top', 'body', 'sidebar', 'bottom'];
 
 // Pre-resolved render slots. `body` is split around `default` (the layout's own
-// content — the markdown body) into the sections that precede and follow it.
+// content - the markdown body) into the sections that precede and follow it.
 export interface OverlaySlots {
   top: RenderedSection[];
   bodyBefore: RenderedSection[];

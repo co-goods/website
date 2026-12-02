@@ -23,7 +23,7 @@ function readTitle(filepath: string, fallback: string): string {
   return fallback;
 }
 
-// Library is no longer a single collection — `sources:` and friends reference
+// Library is no longer a single collection - `sources:` and friends reference
 // a slug that may live in books, papers, publishers, or publications. This
 // virtual lookup walks the sub-collections in order and returns the first hit.
 const LIBRARY_SUB_COLLECTIONS = ['books', 'papers', 'articles', 'standards', 'publishers', 'publications'] as const;
@@ -41,7 +41,7 @@ function resolveLibraryRef(slug: string): ResolvedRef {
       };
     }
   }
-  // Not found anywhere — return a books URL as fallback (so links don't break)
+  // Not found anywhere - return a books URL as fallback (so links don't break)
   return { url: `/resources/library/books/${slug}`, label: slug, exists: false };
 }
 
@@ -100,7 +100,7 @@ export function resolveRef(collection: CollectionName | 'library', slug: string)
 }
 
 // Resolve a qualified-path wikilink reference. The wikilink path mirrors
-// the folder layout in the content repo — e.g.
+// the folder layout in the content repo - e.g.
 // `[[research/insights/foo]]` → file at `content/research/insights/foo.md`,
 // URL `/research/insights/foo`. Top-level collections (people, blog,
 // tags, organizations) keep their single-segment prefix.

@@ -83,7 +83,7 @@ function withCodeRegionsMasked(content: string, transform: (s: string) => string
 
 function transformWikilinks(content: string): string {
   // 0. Inline license reference: [[license:CC-BY-4.0]] → an inline license chip.
-  //    Emits a sentinel (swapped for chip HTML after sanitization — see
+  //    Emits a sentinel (swapped for chip HTML after sanitization - see
   //    licenses.ts). Runs first; the generic handlers below only match lowercase,
   //    slash-only paths, so a license token (colon + uppercase) never reaches them.
   content = content.replace(

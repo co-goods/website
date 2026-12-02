@@ -1,7 +1,7 @@
 import { FaGithub, FaDiscord } from 'react-icons/fa';
 import { resolveDiscord } from '@/site.config';
 
-// An "open research — get involved" invitation: edit this page on GitHub and
+// An "open research - get involved" invitation: edit this page on GitHub and
 // join the discussion on Discord. Replaces the thin page-actions row with a
 // card that frames these as participation, not chrome.
 //
@@ -10,13 +10,13 @@ import { resolveDiscord } from '@/site.config';
 // (where it gets a page-specific editUrl + the page's discord value). As a
 // section, an author supplies editUrl/discord/heading/body via fence YAML.
 //
-// `discord` accepts a full URL, a named key (e.g. "invite", "events" — see
-// site.config links), or nothing — resolveDiscord always yields a link
+// `discord` accepts a full URL, a named key (e.g. "invite", "events" - see
+// site.config links), or nothing - resolveDiscord always yields a link
 // (falling back to the general invite), so the Discord button always shows.
 // That's what lets custom pages/overlays, which have no item frontmatter,
 // still surface a discussion link.
 //
-// TODO: migrate to Grund — this is a card pattern once the design system
+// TODO: migrate to Grund - this is a card pattern once the design system
 // covers cards; the participation copy + links stay here.
 
 interface ContributeCalloutProps {
@@ -33,7 +33,7 @@ export default function ContributeCallout({
   body,
 }: ContributeCalloutProps) {
   // Dual Discord links: always the server invite (works for anyone), plus the
-  // page's specific channel when it differs (member-only — works once you're in).
+  // page's specific channel when it differs (member-only - works once you're in).
   const joinHref = resolveDiscord('invite');
   const channelHref = discord ? resolveDiscord(discord) : undefined;
   const showChannel = !!channelHref && channelHref !== joinHref;

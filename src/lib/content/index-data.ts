@@ -121,7 +121,7 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
         summary: e.definition,
         typeLabel: e.type ? e.type[0].toUpperCase() + e.type.slice(1) : undefined,
       }));
-      return { title: 'Glossary', description: 'Term definitions — the canonical anchor for every concept.', items };
+      return { title: 'Glossary', description: 'Term definitions - the canonical anchor for every concept.', items };
     }
     case 'people':
       // Hide cited-author / external-author profiles from the People index.
@@ -222,7 +222,7 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
 
 // ---------- Derived views ----------
 
-// /research/authors — people with affiliation in cited-author /
+// /research/authors - people with affiliation in cited-author /
 // external-author / unclaimed (inverse of the /people index filter)
 export function getResearchAuthorsIndex(): IndexData {
   return listFolderAsIndex(
@@ -237,7 +237,7 @@ export function getResearchAuthorsIndex(): IndexData {
   );
 }
 
-// /research/sources — library entries (books + papers) flagged is-cited: true
+// /research/sources - library entries (books + papers) flagged is-cited: true
 export function getResearchSourcesIndex(): IndexData {
   const cited = (fm: Record<string, unknown>) => fm['is-cited'] === true;
   const books = listFolderAsIndex(folderOf('books'), urlPrefixOf('books'), '', '', cited);
@@ -249,10 +249,10 @@ export function getResearchSourcesIndex(): IndexData {
   };
 }
 
-// /resources/library — the combined reading list shown beneath the umbrella
+// /resources/library - the combined reading list shown beneath the umbrella
 // cards. All entries from every reading collection, unfiltered; the Featured /
 // All / Cited filtering happens client-side. Add a collection here to include
-// its (published) items in the list — no other change needed.
+// its (published) items in the list - no other change needed.
 const LIBRARY_READING: { name: CollectionName; label: string }[] = [
   { name: 'books', label: 'Book' },
   { name: 'papers', label: 'Paper' },
@@ -330,7 +330,7 @@ export function getLibraryReadingIndex(): IndexData {
   };
 }
 
-// /research/tags — tags actually used by any research-collection item
+// /research/tags - tags actually used by any research-collection item
 export function getResearchTagsIndex(): IndexData {
   const researchCollections: CollectionName[] = ['insights', 'observations', 'hypotheses', 'reports'];
   const usedTags = new Set<string>();
@@ -396,7 +396,7 @@ export function getUmbrellaIndex(
         name,
         title: 'Documentation',
         description:
-          'How content is organised in this repo — taxonomy, schemas, contributing guides.',
+          'How content is organised in this repo - taxonomy, schemas, contributing guides.',
         sections: [
           { heading: 'Conventions', url: urlPrefixOf('conventions'), description: 'Taxonomy, frontmatter, file naming, wikilinks.' },
           { heading: 'Schemas', url: urlPrefixOf('schemas'), description: 'Per-collection schema references.' },
@@ -408,7 +408,7 @@ export function getUmbrellaIndex(
         name,
         title: 'Library',
         description:
-          'Bibliographic items — books, papers, articles, standards, publishers, and publications.',
+          'Bibliographic items - books, papers, articles, standards, publishers, and publications.',
         sections: [
           { heading: 'Books', url: urlPrefixOf('books'), description: 'Books in the Co-Goods library.' },
           { heading: 'Papers', url: urlPrefixOf('papers'), description: 'Papers in the Co-Goods library.' },
@@ -423,7 +423,7 @@ export function getUmbrellaIndex(
         name,
         title: 'Thinking',
         description:
-          'Where we make a case — essays, manifesto, and (later) audio and video pieces. Our voice.',
+          'Where we make a case - essays, manifesto, and (later) audio and video pieces. Our voice.',
         sections: [
           { heading: 'Essays', url: urlPrefixOf('essays'), description: 'POV writing on co-goods, antirival goods, and adjacent themes.' },
           { heading: 'Manifesto', url: '/thinking/manifesto', description: 'The foundational statement.' },
@@ -434,7 +434,7 @@ export function getUmbrellaIndex(
         name,
         title: 'Resources',
         description:
-          'Things you can use — encyclopedic reference, term definitions, recommended reading, and (later) tools and templates.',
+          'Things you can use - encyclopedic reference, term definitions, recommended reading, and (later) tools and templates.',
         sections: [
           { heading: 'Wiki', url: urlPrefixOf('wiki'), description: 'Concept reference, neutral and encyclopedic.' },
           { heading: 'Glossary', url: urlPrefixOf('glossary'), description: 'Definitions of terms used across the site.' },
@@ -446,7 +446,7 @@ export function getUmbrellaIndex(
         name,
         title: 'Research',
         description:
-          'The epistemic chain — what we have observed, what we have synthesised, what we are testing.',
+          'The epistemic chain - what we have observed, what we have synthesised, what we are testing.',
         sections: [
           { heading: 'Insights', url: urlPrefixOf('insights'), description: 'Atomic findings synthesising observations and sources.' },
           { heading: 'Observations', url: urlPrefixOf('observations'), description: 'External signals from the world.' },

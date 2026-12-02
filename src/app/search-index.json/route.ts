@@ -5,7 +5,7 @@ import { resolveUrl } from '@/lib/content/resolver';
 import { allTags, allTopics } from '@/lib/content/glossary';
 
 // Build-time search index. A force-static route handler: Next prerenders it to
-// a flat /search-index.json at build, so search costs nothing at runtime — the
+// a flat /search-index.json at build, so search costs nothing at runtime - the
 // client fetches this once and queries it in the browser (see SearchField).
 //
 // We index every page backed by a single source file (collection items +
@@ -70,7 +70,7 @@ export function GET() {
   }
 
   // Derived concept hubs (topics + tags) aren't single-source pages, so they're
-  // not in the loop above — add them so concept links hover-preview and are
+  // not in the loop above - add them so concept links hover-preview and are
   // searchable. Their preview text is the glossary anchor's definition.
   for (const e of allTopics()) {
     docs.push({ id: `/topics/${e.slug}`, url: `/topics/${e.slug}`, title: e.title, collection: 'topic', summary: e.definition, text: e.definition ?? '' });

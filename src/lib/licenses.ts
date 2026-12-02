@@ -38,7 +38,7 @@ export function resolveLicense(spdx: unknown): ResolvedLicense | null {
 // ---- Inline chip rendering for the markdown pipeline ----
 // `remark-html` strips raw HTML, so instead of emitting chip markup into the
 // markdown (which would be sanitized away), the link processor and the fence
-// plugin emit a SENTINEL — plain text that passes through markdown rendering and
+// plugin emit a SENTINEL - plain text that passes through markdown rendering and
 // sanitization untouched. After rendering, `renderLicenseSentinels` swaps each
 // sentinel for the chip HTML. That way we inject only our own trusted, escaped
 // markup, without relaxing sanitization for any author-supplied HTML.

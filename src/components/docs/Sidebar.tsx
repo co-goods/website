@@ -31,7 +31,7 @@ function LinkList({ entries }: { entries: LinkEntry[] }) {
   );
 }
 
-// The sidebar shows two levels: a group, and — at one level of indent — its
+// The sidebar shows two levels: a group, and - at one level of indent - its
 // direct docs together with its sub-collections as sibling links. A sub-
 // collection links to its own index page (cards + breadcrumbs carry you
 // deeper); the sidebar deliberately does not expand a sub-collection's docs,

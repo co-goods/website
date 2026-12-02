@@ -65,7 +65,7 @@ function resolveBareSlugPage(cfg: CollectionConfig, rest: string[]): ResolvedPag
 
 // Glossary entries live in alphabetical letter-folders
 // (resources/glossary/<letter>/<slug>.md) but the URL stays flat
-// (/resources/glossary/<slug>) — the letter is computed from the slug.
+// (/resources/glossary/<slug>) - the letter is computed from the slug.
 function resolveGlossaryPage(cfg: CollectionConfig, rest: string[]): ResolvedPage | null {
   if (rest.length !== 1) return null;
   const filepath = glossaryFilePath(rest[0]);
@@ -138,7 +138,7 @@ function resolveStandalone(slug: string[]): ResolvedStandalone | null {
 
 // Composed pages live in the website repo (not the content submodule), under
 // `pages/`. The URL path maps to the file path, at any depth
-// (pages/community/events.md → /community/events). `home` is excluded —
+// (pages/community/events.md → /community/events). `home` is excluded -
 // pages/home.md is served at / by app/page.tsx, not /home. Runs as a fallback
 // after prefixed collections so /blog, /people, /tags, etc. keep priority;
 // only unclaimed segments fall through to pages/.
@@ -252,7 +252,7 @@ function resolveDerived(slug: string[]): ResolvedDerived | null {
 export type ResolveResult = Resolved | ResolvedUmbrella | ResolvedDerived;
 
 export function resolveUrl(slug: string[]): ResolveResult | null {
-  // Plain-page standalones first — explicit URL routing for manifesto and
+  // Plain-page standalones first - explicit URL routing for manifesto and
   // root CONTRIBUTING.md, both rendered via the PlainPage layout.
   const standalone = resolveStandalone(slug);
   if (standalone) return standalone;

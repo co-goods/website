@@ -7,8 +7,8 @@
 // service isn't configured, instead of throwing in production.
 //
 // Env vars (set in Vercel project settings):
-//   SENDGRID_API_KEY        — server-side, never exposed to the client
-//   SENDGRID_LIST_COGOODS   — Marketing list ID for Co-Goods subscribers
+//   SENDGRID_API_KEY        - server-side, never exposed to the client
+//   SENDGRID_LIST_COGOODS   - Marketing list ID for Co-Goods subscribers
 
 import { NextResponse } from 'next/server';
 

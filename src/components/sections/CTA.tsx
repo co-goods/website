@@ -12,8 +12,8 @@ function schemeIcon(href: string) {
 }
 
 // An href of `discord:<key>` or `github:<key>` (e.g. `discord:invite`,
-// `discord:research`, `github:org`) resolves to the configured URL — sourced
-// from env vars, never hardcoded — so links live in one place. Other hrefs
+// `discord:research`, `github:org`) resolves to the configured URL - sourced
+// from env vars, never hardcoded - so links live in one place. Other hrefs
 // pass through.
 function resolveHref(href: string): string {
   if (href.startsWith('discord:')) return resolveDiscord(href.slice('discord:'.length));
@@ -43,7 +43,7 @@ export default function CTA({
   description,
   heading,
 }: CTAProps) {
-  // A bare button (no heading/description) is a section affordance — keep it
+  // A bare button (no heading/description) is a section affordance - keep it
   // tight to whatever it follows. A full CTA (with heading/description) gets
   // roomy standalone spacing.
   const compact = !heading && !description;

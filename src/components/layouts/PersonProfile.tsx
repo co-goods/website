@@ -173,7 +173,7 @@ function ClaimProfileCTA({ name }: { name: string }) {
       </h2>
       <p className="text-gray-800">
         Co-Goods has referenced {name}&rsquo;s work. If you&rsquo;d like to be
-        involved — as advisor, collaborator, or to claim this profile — we&rsquo;d
+        involved - as advisor, collaborator, or to claim this profile - we&rsquo;d
         love to hear from you. Open an issue or say hi on Discord.
       </p>
       <div className="mt-4 flex flex-wrap gap-3 text-sm">

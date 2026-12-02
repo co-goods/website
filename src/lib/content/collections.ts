@@ -5,7 +5,7 @@
 // its items. Sub-collections additionally declare their parent.
 //
 // Plain-page singletons (manifesto, the root CONTRIBUTING.md) are NOT
-// collections — they're handled by explicit URL routing in the resolver and
+// collections - they're handled by explicit URL routing in the resolver and
 // rendered via the PlainPage layout.
 
 export type CollectionName =
@@ -62,7 +62,7 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   wiki:         { name: 'wiki',         folder: 'resources/wiki',        urlPrefix: '/resources/wiki',        resolver: 'bare-slug', layout: 'WikiArticle' },
   glossary:     { name: 'glossary',     folder: 'resources/glossary',    urlPrefix: '/resources/glossary',    resolver: 'glossary-lettered', layout: 'GlossaryTerm' },
 
-  // /resources/library — per-entity sibling collections
+  // /resources/library - per-entity sibling collections
   books:        { name: 'books',        folder: 'resources/library/books',        urlPrefix: '/resources/library/books',        resolver: 'bare-slug', layout: 'LibraryEntry' },
   papers:       { name: 'papers',       folder: 'resources/library/papers',       urlPrefix: '/resources/library/papers',       resolver: 'bare-slug', layout: 'LibraryEntry' },
   publishers:   { name: 'publishers',   folder: 'resources/library/publishers',   urlPrefix: '/resources/library/publishers',   resolver: 'bare-slug', layout: 'ArticleLayout' },
@@ -76,13 +76,13 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   hypotheses:   { name: 'hypotheses',   folder: 'research/hypotheses',   urlPrefix: '/research/hypotheses',   resolver: 'bare-slug', layout: 'HypothesisDetail' },
   reports:      { name: 'reports',      folder: 'research/reports',      urlPrefix: '/research/reports',      resolver: 'reports-versioned', layout: 'ArticleLayout' },
 
-  // /docs — top-level docs collections. (Nested sub-collections are supported
+  // /docs - top-level docs collections. (Nested sub-collections are supported
   // by the model + layout, but none exist yet; declare them here only once
   // real nested content lands, and avoid colliding a sub-collection URL with a
-  // flat doc slug — e.g. a `conventions/frontmatter` sub-collection would
+  // flat doc slug - e.g. a `conventions/frontmatter` sub-collection would
   // shadow the flat `frontmatter` doc.)
-  conventions:                 { name: 'conventions',                folder: 'docs/conventions',                urlPrefix: '/docs/conventions',                resolver: 'bare-slug', layout: 'ArticleLayout', description: 'How content is organised — taxonomy, templates, frontmatter, naming, wikilinks, and licensing.' },
-  schemas:                     { name: 'schemas',                    folder: 'docs/schemas',                    urlPrefix: '/docs/schemas',                    resolver: 'bare-slug', layout: 'ArticleLayout', description: 'The data shapes behind the content — frontmatter contracts per content type.' },
+  conventions:                 { name: 'conventions',                folder: 'docs/conventions',                urlPrefix: '/docs/conventions',                resolver: 'bare-slug', layout: 'ArticleLayout', description: 'How content is organised - taxonomy, templates, frontmatter, naming, wikilinks, and licensing.' },
+  schemas:                     { name: 'schemas',                    folder: 'docs/schemas',                    urlPrefix: '/docs/schemas',                    resolver: 'bare-slug', layout: 'ArticleLayout', description: 'The data shapes behind the content - frontmatter contracts per content type.' },
   contributing:                { name: 'contributing',               folder: 'docs/contributing',               urlPrefix: '/docs/contributing',               resolver: 'bare-slug', layout: 'ArticleLayout', description: 'Step-by-step guides for adding and editing content.' },
 
   // Top-level (no enclosing URL grouping)
@@ -92,7 +92,7 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   tags:          { name: 'tags',          folder: 'tags',          urlPrefix: '/tags',          resolver: 'bare-slug',      layout: 'ArticleLayout' },
   topics:        { name: 'topics',        folder: '',              urlPrefix: '/topics',        resolver: 'bare-slug',      layout: 'ArticleLayout' },
 
-  // Composed pages — lives in the website repo, routed transparently.
+  // Composed pages - lives in the website repo, routed transparently.
   pages:         { name: 'pages',         folder: 'pages',         urlPrefix: '',               resolver: 'pages-transparent', layout: 'ComposedPage' },
 };
 

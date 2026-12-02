@@ -3,13 +3,13 @@
 // Hover-preview cards for internal links inside article/doc prose.
 //
 // The body is rendered to an HTML string (dangerouslySetInnerHTML), so there's
-// no React link component to override — instead we enhance the rendered links
+// no React link component to override - instead we enhance the rendered links
 // on the client: find internal links inside `.prose`, look each up in the
 // prebuilt search index (/search-index.json), and show a small preview card on
 // hover/focus. Read-only preview only; related-items / deeper drill-in is a
 // later iteration.
 //
-// TODO: migrate to Grund — this is a hover-card / popover Pattern candidate.
+// TODO: migrate to Grund - this is a hover-card / popover Pattern candidate.
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -55,7 +55,7 @@ export default function WikilinkHoverCard() {
     setCard(null);
     overCard.current = false;
 
-    // Hover preview is a pointer affordance — skip it on touch devices, where
+    // Hover preview is a pointer affordance - skip it on touch devices, where
     // there's no hover and no reliable close (a tap fires focus; scrolling fires
     // no mouseleave, so the card would wedge open with no way to dismiss it).
     // Mobile taps just navigate.
@@ -86,7 +86,7 @@ export default function WikilinkHoverCard() {
               // This hover is on the link, not the card. Reset the flag so a
               // stale `true` (the single portal div is reused/repositioned
               // across links, so its mouseleave may not fire) can't wedge the
-              // card open — the link-leave path is gated on `!overCard.current`.
+              // card open - the link-leave path is gated on `!overCard.current`.
               overCard.current = false;
               const r = link.getBoundingClientRect();
               setCard({ doc, x: r.left, y: r.bottom });
@@ -119,7 +119,7 @@ export default function WikilinkHoverCard() {
     };
     document.addEventListener('keydown', onKey);
 
-    // The card is position:fixed at the link's location — close it on scroll so
+    // The card is position:fixed at the link's location - close it on scroll so
     // it can't float away from its anchor (and cancel any pending open).
     const onScroll = () => {
       if (showTimer.current) window.clearTimeout(showTimer.current);

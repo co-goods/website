@@ -79,7 +79,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
     params.push({ slug: ['resources', 'library'] });
   }
 
-  // Bare-slug collections — enumerate each via its urlPrefix + folder
+  // Bare-slug collections - enumerate each via its urlPrefix + folder
   const bareSlugCollections: CollectionName[] = [
     'wiki', 'essays',
     'observations', 'insights', 'hypotheses',
@@ -98,7 +98,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
     }
   }
 
-  // Glossary — letter-folders on disk, flat URLs.
+  // Glossary - letter-folders on disk, flat URLs.
   if (isCollectionEnabled('glossary')) {
     const prefix = urlToSlugSegments(collections.glossary.urlPrefix);
     params.push({ slug: prefix });
@@ -132,7 +132,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
     params.push({ slug: ['thinking', 'manifesto'] });
   }
 
-  // Composed pages — website/pages/**/<slug>.md served transparently, folder
+  // Composed pages - website/pages/**/<slug>.md served transparently, folder
   // path = URL path (pages/community/events.md → /community/events). home is
   // excluded; it's served at / by app/page.tsx, not /home.
   if (isCollectionEnabled('pages')) {
@@ -164,13 +164,13 @@ export function enumerateAllParams(): { slug: string[] }[] {
     params.push({ slug: ['research', 'authors'] });
   }
 
-  // /tags + /tags/<slug> — derived from glossary entries flagged tag: true
+  // /tags + /tags/<slug> - derived from glossary entries flagged tag: true
   if (isCollectionEnabled('tags')) {
     params.push({ slug: ['tags'] });
     for (const e of allTags()) params.push({ slug: ['tags', e.slug] });
   }
 
-  // /topics + /topics/<slug> — derived from glossary entries flagged topic: true
+  // /topics + /topics/<slug> - derived from glossary entries flagged topic: true
   if (isCollectionEnabled('topics')) {
     params.push({ slug: ['topics'] });
     for (const e of allTopics()) params.push({ slug: ['topics', e.slug] });
