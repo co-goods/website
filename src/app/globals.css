@@ -33,3 +33,18 @@ body {
 .prose blockquote p:last-of-type::after {
   content: none;
 }
+
+/* Tailwind Typography wraps inline code in literal backticks via ::before/::after
+   and sets it bold. Show inline code as a quiet pill instead, without the
+   backticks. Code blocks (pre > code) keep their own styling. */
+.prose :where(code):not(:where(pre code))::before,
+.prose :where(code):not(:where(pre code))::after {
+  content: none;
+}
+.prose :where(code):not(:where(pre code)) {
+  font-weight: 500;
+  font-size: 0.875em;
+  background-color: rgb(241 245 249); /* slate-100 */
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+}

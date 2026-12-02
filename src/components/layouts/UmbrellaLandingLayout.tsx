@@ -55,7 +55,7 @@ export default function UmbrellaLandingLayout({ name, data, reading }: UmbrellaL
               Want to contribute to {involvedArea}?
             </h2>
             <p className="mt-1 text-sm text-indigo-700">
-              Co-Goods is open research — help shape this work.
+              Co-Goods is open research - help shape this work.
             </p>
           </div>
           <Link

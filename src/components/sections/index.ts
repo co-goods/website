@@ -1,4 +1,4 @@
-// Section components — composable section components used by custom pages and
+// Section components - composable section components used by custom pages and
 // (later) invoked from markdown via fenced-code sections.
 
 export { default as Hero } from './Hero';

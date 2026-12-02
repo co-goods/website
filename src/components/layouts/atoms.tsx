@@ -14,7 +14,7 @@ export function DraftBanner({ stage }: { stage?: unknown }) {
       <div className="mb-6 rounded border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700">
         <span className="font-semibold">Stub</span>
         <span className="mx-1">·</span>
-        <span>Outline only — this page is a placeholder for work that&apos;s coming.</span>
+        <span>Outline only - this page is a placeholder for work that&apos;s coming.</span>
       </div>
     );
   }
@@ -38,7 +38,7 @@ export function ExampleBanner({ example }: { example?: unknown }) {
   if (example !== true) return null;
   return (
     <div className="mb-6 rounded border border-gray-300 bg-gray-50 px-4 py-2 text-xs text-gray-600">
-      Example content — used to exercise the template; not real research material.
+      Example content - used to exercise the template; not real research material.
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function TagList({ tags }: { tags?: unknown }) {
 
 // ---------- AuthorList ----------
 
-// authors / contributors / editors / designers / reviewers — all resolve to
+// authors / contributors / editors / designers / reviewers - all resolve to
 // people/<slug>.
 export function PeopleList({
   label,
@@ -101,7 +101,7 @@ export function CollectionRefList({
   slugs,
 }: {
   label: string;
-  // Accepts `'library'` as a virtual lookup across books/papers/publishers/publications.
+  // Accepts `'library'` as a virtual lookup across books/papers/articles/standards/publications.
   collection: CollectionName | 'library';
   slugs?: unknown;
 }) {
@@ -195,7 +195,7 @@ export function Summary({ summary }: { summary?: unknown }) {
 // (the current page), each linking to its cumulative path
 // (e.g. Resources › Library › Papers).
 export function Breadcrumb({ segments }: { segments: string[] }) {
-  // Drop the last segment — it's the current page (shown as the H1).
+  // Drop the last segment - it's the current page (shown as the H1).
   const crumbs = segments.slice(0, -1);
   const humanize = (s: string) => s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   return (

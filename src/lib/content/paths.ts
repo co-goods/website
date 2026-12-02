@@ -4,7 +4,7 @@ import path from 'path';
 //
 // In production (and on Vercel) this is the `content/` submodule mount at the
 // project root. For **local review** it can be pointed at a working-tree clone
-// via the `CONTENT_DIR` env var — e.g.
+// via the `CONTENT_DIR` env var - e.g.
 //
 //   CONTENT_DIR=~/repositories/co-goods/content-staging next dev
 //

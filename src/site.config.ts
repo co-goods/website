@@ -35,7 +35,6 @@ export const enabledCollections = {
   // Per-entity library collections (under /resources/library/)
   books: false,
   papers: false,
-  publishers: false,
   publications: false,
   standards: false,
   articles: false,
@@ -43,7 +42,9 @@ export const enabledCollections = {
   conventions: false,
   schemas: false,
   contributing: false,
-  // URL groupings — reachable when devMode or when any child is enabled.
+  guides: false,
+  licensing: false,
+  // URL groupings - reachable when devMode or when any child is enabled.
   thinking: false,
   resources: false,
   research: false,
@@ -54,7 +55,7 @@ export const enabledCollections = {
 export const enabledPages = {
   home: true,
   about: false,
-  internal: true, // /_dev — always reachable; noindexed
+  internal: true, // /_dev - always reachable; noindexed
 };
 
 // Pages that should appear in sitemap.xml and be indexable by search engines.
@@ -83,7 +84,7 @@ export function isIndexable(path: string): boolean {
 // External links, grouped by platform. Env-backed so values (e.g. a rotating
 // Discord invite) change per environment without code edits; the defaults keep
 // local + unset builds working. Convention: NEXT_PUBLIC_<PLATFORM>_<PURPOSE>.
-// These are inlined at build (client-readable) — public URLs only, no secrets.
+// These are inlined at build (client-readable) - public URLs only, no secrets.
 export const links = {
   discord: {
     invite:    process.env.NEXT_PUBLIC_DISCORD_INVITE    ?? 'https://discord.gg/yDTZF8Umet',
@@ -93,7 +94,7 @@ export const links = {
     resources: process.env.NEXT_PUBLIC_DISCORD_RESOURCES  ?? 'https://discord.com/channels/1241649853658824776/1510979331546026054',
     // Tech channel (website, apps, tools, tech in general).
     tech:      process.env.NEXT_PUBLIC_DISCORD_TECH       ?? 'https://discord.com/channels/1241649853658824776/1511072225082736640',
-    // Help-wanted forum — concrete tasks to pick up.
+    // Help-wanted forum - concrete tasks to pick up.
     helpWanted: process.env.NEXT_PUBLIC_DISCORD_HELP_WANTED ?? 'https://discord.com/channels/1241649853658824776/1511094479745188054',
   } as Record<string, string>,
   github: {
@@ -133,7 +134,7 @@ export function discordKeyForArea(area?: string): string | undefined {
 
 // One-line positioning statement. Canonical copy lives here; the footer reads
 // it directly. The home/about hero subtitles repeat it in markdown (section
-// frontmatter can't read this constant) — keep them in sync by hand.
+// frontmatter can't read this constant) - keep them in sync by hand.
 // Placeholder phrasing, expected to evolve.
 export const tagline =
   'An open-innovation initiative researching how to leverage network effects as a force for good.';

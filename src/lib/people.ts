@@ -3,7 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 
 // People are markdown items in the content repo (content/people/<slug>.md).
-// This loads their frontmatter for listing surfaces like the Core Team grid —
+// This loads their frontmatter for listing surfaces like the Core Team grid -
 // the `team` block reads it. (Full profiles still render via the people
 // collection + PersonProfile layout.)
 

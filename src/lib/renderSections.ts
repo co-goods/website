@@ -7,7 +7,7 @@ import type { RenderedSection } from '@/components/sections/SectionRenderer';
 // A single-paragraph body is unwrapped from its <p> so sections that place their
 // body inline (quote, callout) flow correctly; multi-paragraph bodies (prose)
 // keep their paragraph structure.
-function unwrapSoleParagraph(html: string): string {
+export function unwrapSoleParagraph(html: string): string {
   const trimmed = html.trim();
   const paragraphCount = trimmed.match(/<p>/g)?.length ?? 0;
   if (paragraphCount === 1 && /^<p>[\s\S]*<\/p>$/.test(trimmed)) {

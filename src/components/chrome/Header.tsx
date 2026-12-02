@@ -11,11 +11,11 @@ interface NavItem {
   href: string;
 }
 
-// Public soft-launch nav — empty until we choose to expose more.
+// Public soft-launch nav - empty until we choose to expose more.
 const PUBLIC_NAV: NavItem[] = [];
 
 // Full nav shown when devMode is on (locally + preview deploys).
-// Three audience-first content pillars — Thinking (our voice) → Resources
+// Three audience-first content pillars - Thinking (our voice) → Resources
 // (practical) → Research (rigor). Blog and About live in the footer.
 const DEV_NAV: NavItem[] = [
   { label: 'Thinking', href: '/thinking' },
@@ -80,7 +80,7 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center gap-x-2 sm:gap-x-4">
-            {/* Search toggle — visible at all widths (the search panel slides
+            {/* Search toggle - visible at all widths (the search panel slides
                 down below the bar). */}
             <button
               type="button"

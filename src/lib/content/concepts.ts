@@ -10,15 +10,15 @@ import type { IndexData, IndexItem } from './index-data';
 // (a) the glossary anchors that carry the flag and (b) the records that
 // reference a concept by slug in their `tags:` / `topics:` frontmatter.
 //
-//   tag listing  /tags/<slug>    — records whose `tags:`   include <slug>  ("touches on")
-//   topic hub    /topics/<slug>  — records whose `topics:` include <slug>  ("is about")
+//   tag listing  /tags/<slug>    - records whose `tags:`   include <slug>  ("touches on")
+//   topic hub    /topics/<slug>  - records whose `topics:` include <slug>  ("is about")
 
 // Content collections whose items can reference concepts. (Excludes glossary,
-// docs, pages — and the derived tags/topics themselves.)
+// docs, pages - and the derived tags/topics themselves.)
 const RECORD_COLLECTIONS: CollectionName[] = [
   'wiki', 'essays',
   'observations', 'insights', 'hypotheses',
-  'books', 'papers', 'publishers', 'publications', 'standards', 'articles',
+  'books', 'papers', 'publications', 'standards', 'articles',
   'people', 'organizations',
 ];
 
@@ -103,12 +103,12 @@ function allRecords(): RecordRef[] {
   return out;
 }
 
-// Human, singular labels per content type — used to group concept-hub members.
+// Human, singular labels per content type - used to group concept-hub members.
 const TYPE_LABELS: Partial<Record<CollectionName, string>> = {
   wiki: 'Wiki', essays: 'Essay',
   observations: 'Observation', insights: 'Insight', hypotheses: 'Hypothesis',
   books: 'Book', papers: 'Paper', articles: 'Article', standards: 'Standard',
-  publishers: 'Publisher', publications: 'Publication',
+  publications: 'Publication',
   people: 'Person', organizations: 'Organization', blog: 'Blog post',
 };
 
@@ -129,7 +129,7 @@ export function recordsAbout(slug: string): RecordRef[] {
 
 // ---------- Index + listing data for the catch-all ----------
 
-// /tags — every glossary entry flagged tag: true.
+// /tags - every glossary entry flagged tag: true.
 export function getTagsIndex(): IndexData {
   const items: IndexItem[] = allTags().map(e => ({
     url: `/tags/${e.slug}`,
@@ -140,7 +140,7 @@ export function getTagsIndex(): IndexData {
   return { title: 'Tags', description: 'Concepts used as content labels. Each is a glossary entry.', items };
 }
 
-// /topics — every glossary entry flagged topic: true.
+// /topics - every glossary entry flagged topic: true.
 export function getTopicsIndex(): IndexData {
   const items: IndexItem[] = allTopics().map(e => ({
     url: `/topics/${e.slug}`,
@@ -151,7 +151,7 @@ export function getTopicsIndex(): IndexData {
   return { title: 'Topics', description: 'Primary subjects, each with a hub aggregating what is about it.', items };
 }
 
-// /tags/<slug> — items that reference the tag.
+// /tags/<slug> - items that reference the tag.
 export function getTagListing(slug: string): IndexData | null {
   const entry = getGlossaryEntry(slug);
   if (!entry || !entry.tag) return null;
@@ -163,7 +163,7 @@ export function getTagListing(slug: string): IndexData | null {
   };
 }
 
-// /topics/<slug> — the hub: items that are about the topic.
+// /topics/<slug> - the hub: items that are about the topic.
 export function getTopicHub(slug: string): IndexData | null {
   const entry = getGlossaryEntry(slug);
   if (!entry || !entry.topic) return null;
@@ -180,7 +180,7 @@ export function getTopicHub(slug: string): IndexData | null {
 // The library collections a concept may also be catalogued in (the SPDX case:
 // a glossary concept whose work is a `standards` library entry).
 const LIBRARY_COLLECTIONS: CollectionName[] = [
-  'books', 'papers', 'articles', 'standards', 'publishers', 'publications',
+  'books', 'papers', 'articles', 'standards', 'publications',
 ];
 
 export interface FacetPreview {

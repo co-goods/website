@@ -8,7 +8,7 @@ interface PlainPageLayoutProps {
 }
 
 // Layout for plain-page standalones (manifesto, root CONTRIBUTING.md). No
-// collection breadcrumb, no per-collection chrome — just centered title +
+// collection breadcrumb, no per-collection chrome - just centered title +
 // markdown body. Site-specific framing for these pages is intended to come
 // via overlays; not wired in this layout yet.
 export default function PlainPageLayout({ frontmatter, html, editUrl, discord }: PlainPageLayoutProps) {

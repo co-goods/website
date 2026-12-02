@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
 
-// Community events are structured data, not documents — they live in the
+// Community events are structured data, not documents - they live in the
 // content repo at data/events.yaml (a single list) rather than one markdown
 // file each. This loads + validates that list. The events block renders it.
 
@@ -23,7 +23,7 @@ export interface CoGoodsEvent {
 
 export function loadEvents(): CoGoodsEvent[] {
   if (!fs.existsSync(EVENTS_FILE)) return [];
-  // JSON_SCHEMA so ISO datetimes stay strings — the default schema would parse
+  // JSON_SCHEMA so ISO datetimes stay strings - the default schema would parse
   // them into Date objects.
   const parsed = yaml.load(fs.readFileSync(EVENTS_FILE, 'utf8'), { schema: yaml.JSON_SCHEMA });
   if (!Array.isArray(parsed)) return [];

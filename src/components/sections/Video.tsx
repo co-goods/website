@@ -22,11 +22,11 @@ interface VideoProps {
 }
 
 // Embeds a YouTube/Vimeo video or plays a self-hosted MP4. Embeds are the
-// default for anything substantial — self-hosted files are served from the
+// default for anything substantial - self-hosted files are served from the
 // site's own bandwidth, so reserve `provider: file` for short clips.
 // Media carries its own license, independent of the surrounding content.
 //
-// TODO: migrate to Grund — the responsive aspect-ratio frame belongs in a
+// TODO: migrate to Grund - the responsive aspect-ratio frame belongs in a
 // Grund Component (aspect-ratios foundation); provider handling and license
 // semantics stay in this section.
 

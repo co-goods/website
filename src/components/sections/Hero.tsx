@@ -12,8 +12,8 @@ interface HeroProps {
   cta?: { label: string; href: string };
   secondaryCta?: { label: string; href: string };
   children?: React.ReactNode;
-  // Full-bleed background media — an image, a YouTube clip, or a muted looping
-  // self-hosted video — with the text overlaid (the text-on-image treatment
+  // Full-bleed background media - an image, a YouTube clip, or a muted looping
+  // self-hosted video - with the text overlaid (the text-on-image treatment
   // from the DePalma Workwear hero). When none is set, the hero renders on the
   // flat `variant` background, as before. Precedence: image, then YouTube,
   // then video.
@@ -29,7 +29,7 @@ interface HeroProps {
   overlay?: 'scrim' | 'none';
 }
 
-// TODO: migrate to Grund — the text-on-image composition (full-bleed media +
+// TODO: migrate to Grund - the text-on-image composition (full-bleed media +
 // scrim + overlaid content) is a media-overlay Pattern; the brand-agnostic
 // responsive image belongs in a Grund Component. The hero's content vocabulary
 // (eyebrow/title/subtitle/cta) stays here.

@@ -5,6 +5,7 @@ import { collections, getCollection, CollectionName } from './collections';
 
 import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, allTags, allTopics } from './glossary';
+import { publisherOrganizationPath } from './refs';
 
 function listMdSlugs(folder: string): string[] {
   if (!folder) return [];
@@ -74,17 +75,17 @@ export function enumerateAllParams(): { slug: string[] }[] {
     }
   }
   if (isCollectionEnabled('books') || isCollectionEnabled('papers') ||
-      isCollectionEnabled('publishers') || isCollectionEnabled('publications') ||
+      isCollectionEnabled('publications') ||
       isCollectionEnabled('standards') || isCollectionEnabled('articles')) {
     params.push({ slug: ['resources', 'library'] });
   }
 
-  // Bare-slug collections — enumerate each via its urlPrefix + folder
+  // Bare-slug collections - enumerate each via its urlPrefix + folder
   const bareSlugCollections: CollectionName[] = [
     'wiki', 'essays',
     'observations', 'insights', 'hypotheses',
-    'books', 'papers', 'publishers', 'publications', 'standards', 'articles',
-    'conventions', 'schemas', 'contributing',
+    'books', 'papers', 'publications', 'standards', 'articles',
+    'contributing', 'guides', 'conventions', 'schemas', 'licensing',
     'people', 'organizations',
   ];
   for (const name of bareSlugCollections) {
@@ -98,7 +99,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
     }
   }
 
-  // Glossary — letter-folders on disk, flat URLs.
+  // Glossary - letter-folders on disk, flat URLs.
   if (isCollectionEnabled('glossary')) {
     const prefix = urlToSlugSegments(collections.glossary.urlPrefix);
     params.push({ slug: prefix });
@@ -132,7 +133,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
     params.push({ slug: ['thinking', 'manifesto'] });
   }
 
-  // Composed pages — website/pages/**/<slug>.md served transparently, folder
+  // Composed pages - website/pages/**/<slug>.md served transparently, folder
   // path = URL path (pages/community/events.md → /community/events). home is
   // excluded; it's served at / by app/page.tsx, not /home.
   if (isCollectionEnabled('pages')) {
@@ -163,14 +164,26 @@ export function enumerateAllParams(): { slug: string[] }[] {
   if (isCollectionEnabled('research') || isCollectionEnabled('people')) {
     params.push({ slug: ['research', 'authors'] });
   }
+  if (isCollectionEnabled('organizations') || isCollectionEnabled('books')) {
+    params.push({ slug: ['resources', 'library', 'publishers'] });
+    // One page per publishing organisation, under the library.
+    const orgDir = path.join(CONTENT_ROOT, collections.organizations.folder);
+    if (fs.existsSync(orgDir)) {
+      for (const file of fs.readdirSync(orgDir)) {
+        if (!file.endsWith('.md') || file.startsWith('_')) continue;
+        const slug = file.replace(/\.md$/, '');
+        if (publisherOrganizationPath(slug)) params.push({ slug: ['resources', 'library', 'publishers', slug] });
+      }
+    }
+  }
 
-  // /tags + /tags/<slug> — derived from glossary entries flagged tag: true
+  // /tags + /tags/<slug> - derived from glossary entries flagged tag: true
   if (isCollectionEnabled('tags')) {
     params.push({ slug: ['tags'] });
     for (const e of allTags()) params.push({ slug: ['tags', e.slug] });
   }
 
-  // /topics + /topics/<slug> — derived from glossary entries flagged topic: true
+  // /topics + /topics/<slug> - derived from glossary entries flagged topic: true
   if (isCollectionEnabled('topics')) {
     params.push({ slug: ['topics'] });
     for (const e of allTopics()) params.push({ slug: ['topics', e.slug] });

@@ -4,6 +4,7 @@ import { collections, getCollection, CollectionConfig, CollectionName } from './
 
 import { CONTENT_ROOT } from './paths';
 import { glossaryFilePath } from './glossary';
+import { publisherOrganizationPath } from './refs';
 
 export interface ResolvedPage {
   kind: 'page';
@@ -65,7 +66,7 @@ function resolveBareSlugPage(cfg: CollectionConfig, rest: string[]): ResolvedPag
 
 // Glossary entries live in alphabetical letter-folders
 // (resources/glossary/<letter>/<slug>.md) but the URL stays flat
-// (/resources/glossary/<slug>) — the letter is computed from the slug.
+// (/resources/glossary/<slug>) - the letter is computed from the slug.
 function resolveGlossaryPage(cfg: CollectionConfig, rest: string[]): ResolvedPage | null {
   if (rest.length !== 1) return null;
   const filepath = glossaryFilePath(rest[0]);
@@ -138,7 +139,7 @@ function resolveStandalone(slug: string[]): ResolvedStandalone | null {
 
 // Composed pages live in the website repo (not the content submodule), under
 // `pages/`. The URL path maps to the file path, at any depth
-// (pages/community/events.md → /community/events). `home` is excluded —
+// (pages/community/events.md → /community/events). `home` is excluded -
 // pages/home.md is served at / by app/page.tsx, not /home. Runs as a fallback
 // after prefixed collections so /blog, /people, /tags, etc. keep priority;
 // only unclaimed segments fall through to pages/.
@@ -220,7 +221,7 @@ function resolveUmbrella(slug: string[]): ResolvedUmbrella | null {
 
 export interface ResolvedDerived {
   kind: 'derived';
-  view: 'research-sources' | 'research-tags' | 'research-authors'
+  view: 'research-sources' | 'research-tags' | 'research-authors' | 'library-publishers' | 'library-publisher'
     | 'tags-index' | 'tag' | 'topics-index' | 'topic';
   slug?: string;
 }
@@ -244,6 +245,16 @@ function resolveDerived(slug: string[]): ResolvedDerived | null {
   if (slug.length === 2 && slug[0] === 'research' && slug[1] === 'authors') {
     return { kind: 'derived', view: 'research-authors' };
   }
+  // Publishers are organisations with the `publisher` role; the library lists
+  // them here and each links to its organisation page.
+  if (slug.length === 3 && slug[0] === 'resources' && slug[1] === 'library' && slug[2] === 'publishers') {
+    return { kind: 'derived', view: 'library-publishers' };
+  }
+  if (slug.length === 4 && slug[0] === 'resources' && slug[1] === 'library' && slug[2] === 'publishers') {
+    return publisherOrganizationPath(slug[3])
+      ? { kind: 'derived', view: 'library-publisher', slug: slug[3] }
+      : null;
+  }
   return null;
 }
 
@@ -252,7 +263,7 @@ function resolveDerived(slug: string[]): ResolvedDerived | null {
 export type ResolveResult = Resolved | ResolvedUmbrella | ResolvedDerived;
 
 export function resolveUrl(slug: string[]): ResolveResult | null {
-  // Plain-page standalones first — explicit URL routing for manifesto and
+  // Plain-page standalones first - explicit URL routing for manifesto and
   // root CONTRIBUTING.md, both rendered via the PlainPage layout.
   const standalone = resolveStandalone(slug);
   if (standalone) return standalone;

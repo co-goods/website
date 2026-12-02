@@ -16,7 +16,7 @@ import PersonCard from './PersonCard';
 //   link: true              # link names to /people/<slug>
 //   cta:
 //     heading: Is this you?
-//     body: We're a small team and growing — if your work belongs here, say hello.
+//     body: We're a small team and growing - if your work belongs here, say hello.
 //     label: Get in touch
 //     href: /community
 //   ```

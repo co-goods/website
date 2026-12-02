@@ -10,12 +10,13 @@
  *
  * and when the qualified-reference graph dangles (create-on-use integrity):
  *   - `authors:` / `added-by:` slug has no people/ entry
- *   - `publisher:` / `publication:` slug has no library publisher/publication entry
+ *   - `publisher:` slug has no organisation or person entry
+ *   - `publication:` slug has no library publication entry
  *   - `sources_by_author:` / `key_publications:` slug has no library work
  *
  * Reads the same CONTENT_ROOT the app uses (honours CONTENT_DIR for local runs).
  * Wired as `prebuild`, so `next build` runs it first. (Qualified wikilinks in
- * bodies are the separate broken-link checker — out of scope here.)
+ * bodies are the separate broken-link checker - out of scope here.)
  */
 import fs from 'fs';
 import path from 'path';
@@ -86,7 +87,8 @@ function slugsIn(relDir) {
   return set;
 }
 const peopleSlugs = slugsIn('people');
-const publisherSlugs = slugsIn('resources/library/publishers');
+// A publisher is an organisation or a person.
+const publisherSlugs = new Set([...slugsIn('organizations'), ...peopleSlugs]);
 const publicationSlugs = slugsIn('resources/library/publications');
 const libraryWorkSlugs = new Set([
   ...slugsIn('resources/library/books'),
@@ -111,8 +113,8 @@ for (const file of allMd) {
       errors.push(`${rel(file)}: topics: '${t}' is not a glossary entry flagged topic: true`);
     }
   }
-  // qualified-reference graph — list-valued fields
-  // (key_publications is not validated — its semantics are unsettled; the
+  // qualified-reference graph - list-valued fields
+  // (key_publications is not validated - its semantics are unsettled; the
   // example person uses free-text titles, not slugs.)
   for (const [field, set, label] of [
     ['authors', peopleSlugs, 'person'],
@@ -124,10 +126,10 @@ for (const file of allMd) {
       }
     }
   }
-  // qualified-reference graph — single-valued fields (empty string = unspecified, skipped)
+  // qualified-reference graph - single-valued fields (empty string = unspecified, skipped)
   for (const [field, set, label] of [
     ['added-by', peopleSlugs, 'person'],
-    ['publisher', publisherSlugs, 'publisher'],
+    ['publisher', publisherSlugs, 'organisation or person'],
     ['publication', publicationSlugs, 'publication'],
   ]) {
     const v = data[field];

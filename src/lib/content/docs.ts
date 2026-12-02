@@ -17,6 +17,7 @@ export interface DocItem {
   title: string;
   description?: string;
   order: number;
+  stage?: string;      // frontmatter `stage:` (stub / draft), shown as a marker
 }
 
 export interface DocGroup {
@@ -40,7 +41,7 @@ function titleCase(leaf: string): string {
     .join(' ');
 }
 
-function readMeta(filepath: string): { title: string; description?: string; order: number } {
+function readMeta(filepath: string): { title: string; description?: string; order: number; stage?: string } {
   const { data, content } = matter(fs.readFileSync(filepath, 'utf8'));
   const title =
     (typeof data.title === 'string' && data.title.trim()) ||
@@ -51,7 +52,8 @@ function readMeta(filepath: string): { title: string; description?: string; orde
       ? data.description.trim()
       : undefined;
   const order = typeof data.order === 'number' ? data.order : 9999;
-  return { title, description, order };
+  const stage = typeof data.stage === 'string' ? data.stage : undefined;
+  return { title, description, order, stage };
 }
 
 function readItems(cfg: CollectionConfig): DocItem[] {
@@ -63,8 +65,8 @@ function readItems(cfg: CollectionConfig): DocItem[] {
     .map(f => {
       const filepath = path.join(dir, f);
       const slug = f.replace(/\.md$/, '');
-      const { title, description, order } = readMeta(filepath);
-      return { url: `${cfg.urlPrefix}/${slug}`, filepath, title, description, order };
+      const { title, description, order, stage } = readMeta(filepath);
+      return { url: `${cfg.urlPrefix}/${slug}`, filepath, title, description, order, stage };
     })
     .sort((a, b) => a.order - b.order);
 }
@@ -81,7 +83,7 @@ function buildGroup(cfg: CollectionConfig): DocGroup {
 
   return {
     name: cfg.name,
-    title: titleCase(cfg.name.split('/').pop() as string),
+    title: cfg.label ?? titleCase(cfg.name.split('/').pop() as string),
     url: cfg.urlPrefix,
     description: cfg.description,
     items: readItems(cfg),

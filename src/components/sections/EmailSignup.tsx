@@ -62,7 +62,7 @@ export default function EmailSignup({
       setState({
         status: 'success',
         message: data.isNew
-          ? 'Thanks for signing up — check your inbox.'
+          ? 'Thanks for signing up - check your inbox.'
           : "You're already on the list. Thanks for staying with us.",
       });
       setEmail('');

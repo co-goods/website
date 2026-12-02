@@ -27,7 +27,7 @@ export function SectionRenderer({ sections }: { sections: RenderedSection[] }) {
 
         const node = entry.body ? (
           <Component {...props}>
-            {/* display:contents so the body has no box of its own — a single
+            {/* display:contents so the body has no box of its own - a single
                 paragraph flows inline (e.g. inside a quote's marks) while
                 multi-paragraph bodies still stack as blocks. */}
             <div
