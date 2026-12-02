@@ -40,7 +40,7 @@ export default function ObservationDetail({ segments, frontmatter, html, toc, ov
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
           <ExampleBanner example={frontmatter.example} />
-          <DraftBanner stage={frontmatter.stage} />
+          <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           <Summary summary={frontmatter.summary} />
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />

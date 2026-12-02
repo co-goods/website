@@ -7,6 +7,8 @@ import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, allTags, allTopics } from './glossary';
 import { publisherOrganizationPath } from './refs';
 import { allWorks } from './works';
+import { isRendered } from './visibility';
+import matter from 'gray-matter';
 
 function listMdSlugs(folder: string): string[] {
   if (!folder) return [];
@@ -14,6 +16,8 @@ function listMdSlugs(folder: string): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir)
     .filter(f => f.endsWith('.md') && !f.startsWith('template-') && !f.startsWith('_') && f !== 'INDEX.md')
+    // An unpublished record gets no page.
+    .filter(f => isRendered(matter(fs.readFileSync(path.join(dir, f), 'utf8')).data))
     .map(f => f.replace(/\.md$/, ''));
 }
 
@@ -64,7 +68,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
   if (isCollectionEnabled('glossary')) {
     const prefix = urlToSlugSegments(collections.glossary.urlPrefix);
     params.push({ slug: prefix });
-    for (const entry of allGlossaryEntries()) {
+    for (const entry of allGlossaryEntries().filter(e => e.rendered)) {
       params.push({ slug: [...prefix, entry.slug] });
     }
   }
@@ -73,7 +77,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
   if (isCollectionEnabled('works')) {
     const prefix = urlToSlugSegments(collections.works.urlPrefix);
     params.push({ slug: prefix });
-    for (const w of allWorks()) {
+    for (const w of allWorks().filter(w => isRendered(w.frontmatter))) {
       params.push({ slug: [...prefix, w.slug] });
       for (const v of w.versions) params.push({ slug: [...prefix, w.slug, v] });
     }

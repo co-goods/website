@@ -273,7 +273,7 @@ export default async function GlossaryTerm({ segments, frontmatter, html, toc, o
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-6">{name as string}</h1>
           <ExampleBanner example={frontmatter.example} />
-          <DraftBanner stage={frontmatter.stage} />
+          <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
 
           {(expandedForm || aliases.length > 0) && (
             <div className="not-prose mb-6 space-y-1 text-sm text-gray-600">

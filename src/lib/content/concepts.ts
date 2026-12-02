@@ -3,6 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import { CONTENT_ROOT } from './paths';
 import { allWorks } from './works';
+import { isListed } from './visibility';
 import { collections, CollectionName } from './collections';
 import { allTags, allTopics, getGlossaryEntry } from './glossary';
 import type { IndexData, IndexItem } from './index-data';
@@ -52,6 +53,7 @@ function pushRecord(out: RecordRef[], name: CollectionName, filepath: string, ur
     return;
   }
   const { data, content } = parsed;
+  if (!isListed(data)) return;
   const slug = path.basename(filepath, '.md');
   out.push({
     url,

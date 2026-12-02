@@ -24,6 +24,7 @@ import { getTagsIndex, getTopicsIndex, getTagListing, getTopicHub, getGlossaryFa
 import { enumerateAllParams } from '@/lib/content/enumerate';
 import { editUrlForContentFile } from '@/lib/content/source';
 import { publisherOrganizationPath } from '@/lib/content/refs';
+import { isListed, isRendered } from '@/lib/content/visibility';
 import { getDocsTree, findPrevNext, docCrumbs, groupCrumbs, findGroup } from '@/lib/content/docs';
 import ArticleLayout from '@/components/layouts/ArticleLayout';
 import DocLayout from '@/components/layouts/DocLayout';
@@ -66,6 +67,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           : url,
     },
   };
+  // Archived and `listed: false` records stay reachable but are never indexed.
+  if (resolved && (resolved.kind === 'page' || resolved.kind === 'standalone') && resolved.filepath.endsWith('.md')) {
+    const fm = matter(fs.readFileSync(resolved.filepath, 'utf8')).data;
+    if (!isListed(fm)) return { ...alternates, robots: { index: false, follow: false } };
+  }
   if (isIndexable(url)) {
     return alternates;
   }
@@ -284,6 +290,8 @@ export default async function CatchAll({ params }: PageProps) {
   }
 
   const parsed = await readAndRender(resolved.filepath);
+  // An unpublished record has no page.
+  if (!isRendered(parsed.frontmatter)) notFound();
 
   // Merge bodyTitle as a frontmatter fallback if frontmatter.title is missing.
   // This avoids the duplicate-H1 issue: the layout's h1 uses the body's H1
@@ -313,7 +321,7 @@ export default async function CatchAll({ params }: PageProps) {
         next={next}
       >
         <h1 className="text-3xl font-bold text-gray-900 mb-6">{title}</h1>
-        <DraftBanner stage={mergedFrontmatter.stage} />
+        <DraftBanner stage={mergedFrontmatter.stage} status={mergedFrontmatter.status} />
         <div
           className="prose prose-slate max-w-none"
           dangerouslySetInnerHTML={{ __html: parsed.rendered.html }}

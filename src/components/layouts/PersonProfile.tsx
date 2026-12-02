@@ -1,7 +1,7 @@
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import type { OverlaySlots } from '@/lib/overlays';
-import { CollectionRefList, ExampleBanner, RelevanceSection, TagList } from './atoms';
+import { CollectionRefList, DraftBanner, ExampleBanner, RelevanceSection, TagList } from './atoms';
 import { siteConfig } from '@/site.config';
 
 interface PersonProfileProps {
@@ -111,6 +111,7 @@ export default function PersonProfile({ segments, frontmatter, html, toc, overla
             </p>
           )}
           <ExampleBanner example={frontmatter.example} />
+          <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           {bio && <p className="not-prose text-lg text-gray-700 mb-6">{bio}</p>}
 
           <ContactLinks frontmatter={frontmatter} />

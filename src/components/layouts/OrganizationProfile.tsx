@@ -72,7 +72,7 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
             </p>
           )}
           <ExampleBanner example={frontmatter.example} />
-          <DraftBanner stage={frontmatter.stage} />
+          <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           {description && <p className="not-prose text-lg text-gray-700 mb-6">{description}</p>}
 
           {website && (

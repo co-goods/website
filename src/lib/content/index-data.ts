@@ -7,6 +7,7 @@ import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, getGlossaryEntry } from './glossary';
 import { resolvePublisherRef, LIBRARY_PUBLISHERS_PREFIX } from './refs';
 import { allWorks, isReport, WORK_KIND_LABELS } from './works';
+import { isListed } from './visibility';
 
 export interface IndexItem {
   url: string;
@@ -79,6 +80,7 @@ function listFolderAsIndex(
     const slug = file.replace(/\.md$/, '');
     const filepath = path.join(dir, file);
     const meta = readMeta(filepath);
+    if (!isListed(meta.frontmatter)) continue;
     if (filter && !filter(meta.frontmatter)) continue;
     items.push({
       url: `${urlPrefix}/${slug}`,
@@ -118,7 +120,7 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
       return listFolderAsIndex(folderOf('hypotheses'), urlPrefixOf('hypotheses'), 'Hypotheses', 'Testable predictions.');
     case 'glossary': {
       // Glossary lives in letter-folders; read it through the index, not a flat dir.
-      const items: IndexItem[] = allGlossaryEntries().map(e => ({
+      const items: IndexItem[] = allGlossaryEntries().filter(e => e.listed).map(e => ({
         url: `${urlPrefixOf('glossary')}/${e.slug}`,
         slug: e.slug,
         title: e.title,
@@ -183,6 +185,7 @@ export function getJournalIndex(): IndexData {
       const slug = file.replace(/\.md$/, '');
       const meta = readMeta(path.join(dir, file));
       const fm = meta.frontmatter;
+      if (!isListed(fm)) continue;
       const date = String(fm.publishedAt ?? fm.created ?? '').slice(0, 10);
       items.push({
         url: `${urlPrefixOf('journal')}/${slug}`,
@@ -201,7 +204,7 @@ export function getJournalIndex(): IndexData {
 
 function worksAsItems(filter: (fm: Record<string, unknown>) => boolean): IndexItem[] {
   return allWorks()
-    .filter(w => filter(w.frontmatter))
+    .filter(w => isListed(w.frontmatter) && filter(w.frontmatter))
     .map(w => {
       const fm = w.frontmatter;
       return {
@@ -312,6 +315,7 @@ export function getLibraryReadingIndex(): IndexData {
       const slug = file.replace(/\.md$/, '');
       const meta = readMeta(path.join(dir, file));
       const fm = meta.frontmatter;
+      if (!isListed(fm)) continue;
 
       const authors = (Array.isArray(fm.authors) ? fm.authors : [])
         .filter((a): a is string => typeof a === 'string')
@@ -370,7 +374,7 @@ export function getResearchTagsIndex(): IndexData {
       if (!file.endsWith('.md')) continue;
       try {
         const { data } = matter(fs.readFileSync(path.join(dir, file), 'utf8'));
-        if (Array.isArray(data.tags)) {
+        if (isListed(data) && Array.isArray(data.tags)) {
           for (const t of data.tags) {
             if (typeof t === 'string') usedTags.add(t);
           }

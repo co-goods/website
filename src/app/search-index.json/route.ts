@@ -3,6 +3,7 @@ import matter from 'gray-matter';
 import { enumerateAllParams } from '@/lib/content/enumerate';
 import { resolveUrl } from '@/lib/content/resolver';
 import { allTags, allTopics } from '@/lib/content/glossary';
+import { isListed } from '@/lib/content/visibility';
 
 // Build-time search index. A force-static route handler: Next prerenders it to
 // a flat /search-index.json at build, so search costs nothing at runtime - the
@@ -46,6 +47,8 @@ export function GET() {
     const url = '/' + slug.join('/');
     try {
       const { data, content } = matter(fs.readFileSync(resolved.filepath, 'utf8'));
+      // Archived and unlisted records stay reachable but are not searchable.
+      if (!isListed(data)) continue;
       const title =
         (typeof data.title === 'string' && data.title.trim()) ||
         (typeof data.name === 'string' && data.name.trim()) ||

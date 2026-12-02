@@ -6,9 +6,19 @@ import LicenseBadge from '@/components/LicenseBadge';
 // ---------- DraftBanner ----------
 
 // Render a maturity indicator for early-stage content. The stage ladder is
-// stub → draft → published (published shows nothing). URLs stay stable across
-// stage transitions; the banner is the only presentation difference.
-export function DraftBanner({ stage }: { stage?: unknown }) {
+// stub → draft → entry (entry shows nothing; the older `published` reads as
+// entry). URLs stay stable across stage transitions; the banner is the only
+// presentation difference. An archived record shows the archived banner instead.
+export function DraftBanner({ stage, status }: { stage?: unknown; status?: unknown }) {
+  if (status === 'archived') {
+    return (
+      <div className="mb-6 rounded border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-700">
+        <span className="font-semibold">Archived</span>
+        <span className="mx-1">·</span>
+        <span>This record is no longer maintained. It is kept so that links to it keep working.</span>
+      </div>
+    );
+  }
   if (stage === 'stub') {
     return (
       <div className="mb-6 rounded border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700">
