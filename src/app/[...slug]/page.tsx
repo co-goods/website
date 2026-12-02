@@ -50,10 +50,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const url = '/' + slug.join('/');
+  // Every page is its own canonical.
+  const alternates = { alternates: { canonical: url } };
   if (isIndexable(url)) {
-    return {};
+    return alternates;
   }
   return {
+    ...alternates,
     robots: { index: false, follow: false },
   };
 }

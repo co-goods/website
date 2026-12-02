@@ -18,6 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Relative canonical and Open Graph URLs resolve against the site address.
+  metadataBase: new URL("https://cogoods.org"),
   title: {
     default: "Co-Goods - Protocol for Co-Created Physical Products",
     template: "%s | Co-Goods"
@@ -43,9 +45,9 @@ export const metadata: Metadata = {
     title: "Co-Goods - Protocol for Co-Created Physical Products",
     description: "Developing a protocol and token for co-created and networked physical products that become more valuable through shared use and collaborative ownership.",
   },
-  alternates: {
-    canonical: "https://cogoods.org",
-  },
+  // Each page states its own canonical URL (see the home page and the catch-all
+  // route); a canonical set here would apply to every page and point them all
+  // at the home page.
 };
 
 export default function RootLayout({
