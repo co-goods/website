@@ -22,6 +22,9 @@ interface LibraryEntryProps {
   editUrl?: string;
   discord?: string;
   relevanceHtml?: string;
+  // `key_points` rendered as inline markdown (licence chips, wikilinks,
+  // emphasis), one HTML string per point.
+  keyPointsHtml?: string[];
 }
 
 const KNOWN_TYPES: Record<string, string> = {
@@ -61,7 +64,7 @@ function MetaRow({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-export default function LibraryEntry({ segments, frontmatter, html, toc, overlay, editUrl, discord, relevanceHtml }: LibraryEntryProps) {
+export default function LibraryEntry({ segments, frontmatter, html, toc, overlay, editUrl, discord, relevanceHtml, keyPointsHtml }: LibraryEntryProps) {
   const title =
     (typeof frontmatter.title === 'string' && frontmatter.title) ||
     segments[segments.length - 1] ||
@@ -85,7 +88,7 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
   const lang = typeof frontmatter.language === 'string' ? frontmatter.language : null;
   const methodology = typeof frontmatter.methodology === 'string' ? frontmatter.methodology : null;
 
-  const keyPoints = Array.isArray(frontmatter.key_points) ? frontmatter.key_points : [];
+  const keyPoints = keyPointsHtml ?? [];
 
   // The described work's own license (third-party), distinct from our content's
   // license. Rendered as an SPDX chip when set (the library three-layer model).
@@ -151,7 +154,7 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
             <section className="mt-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Key points</h2>
               <ul className="list-disc pl-5 space-y-1 text-gray-800">
-                {keyPoints.map((p, i) => <li key={i}>{String(p)}</li>)}
+                {keyPoints.map((p, i) => <li key={i} dangerouslySetInnerHTML={{ __html: p }} />)}
               </ul>
             </section>
           )}

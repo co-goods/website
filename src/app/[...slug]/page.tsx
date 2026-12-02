@@ -6,6 +6,7 @@ import matter from 'gray-matter';
 import { resolveUrl } from '@/lib/content/resolver';
 import { isCollectionEnabled, isIndexable, discordKeyForArea } from '@/site.config';
 import { readAndRender, renderMarkdown } from '@/lib/markdown';
+import { unwrapSoleParagraph } from '@/lib/renderSections';
 import { renderPageSections } from '@/lib/renderSections';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import { loadOverlay } from '@/lib/overlays';
@@ -298,8 +299,16 @@ export default async function CatchAll({ params }: PageProps) {
       return <WikiArticle {...articleProps} relevanceHtml={relevanceHtml} />;
     case 'EssayDetail':
       return <EssayDetail {...articleProps} />;
-    case 'LibraryEntry':
-      return <LibraryEntry {...articleProps} relevanceHtml={relevanceHtml} />;
+    case 'LibraryEntry': {
+      // Key points are written text like the body: render each through the
+      // markdown pipeline so licence chips and wikilinks work in them too.
+      const keyPointsHtml = await Promise.all(
+        (Array.isArray(mergedFrontmatter.key_points) ? mergedFrontmatter.key_points : [])
+          .filter(p => p != null && String(p).trim())
+          .map(async p => unwrapSoleParagraph((await renderMarkdown(String(p))).html)),
+      );
+      return <LibraryEntry {...articleProps} relevanceHtml={relevanceHtml} keyPointsHtml={keyPointsHtml} />;
+    }
     case 'InsightDetail':
       return <InsightDetail {...articleProps} />;
     case 'ObservationDetail':

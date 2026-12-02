@@ -19,14 +19,18 @@ export default function LicenseBadge({ spdx, url, label }: LicenseBadgeProps) {
   return (
     <span className="not-prose inline-flex items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-700">
       {label && <span className="text-gray-500">{label}</span>}
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer license"
-        className="text-gray-700 hover:text-indigo-700 hover:underline"
-      >
-        {resolved.label}
-      </a>
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer license"
+          className="text-gray-700 hover:text-indigo-700 hover:underline"
+        >
+          {resolved.label}
+        </a>
+      ) : (
+        resolved.label
+      )}
     </span>
   );
 }
