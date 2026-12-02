@@ -84,16 +84,28 @@ export function isIndexable(path: string): boolean {
 // local + unset builds working. Convention: NEXT_PUBLIC_<PLATFORM>_<PURPOSE>.
 // These are inlined at build (client-readable) - public URLs only, no secrets.
 export const links = {
+  // One key per Discord channel the site links to. Each URL comes from its env
+  // var (NEXT_PUBLIC_DISCORD_<KEY>); a key with no URL yet (its channel not
+  // created) falls back to the invite in resolveDiscord. The policy lives in
+  // the content repo's docs/conventions/discord.md.
   discord: {
-    invite:    process.env.NEXT_PUBLIC_DISCORD_INVITE    ?? 'https://discord.gg/yDTZF8Umet',
-    research:  process.env.NEXT_PUBLIC_DISCORD_RESEARCH   ?? 'https://discord.com/channels/1241649853658824776/1510981288381911101',
-    calls:     process.env.NEXT_PUBLIC_DISCORD_CALLS      ?? 'https://discord.com/channels/1241649853658824776/1511030216833634416',
-    thinking:  process.env.NEXT_PUBLIC_DISCORD_THINKING   ?? 'https://discord.com/channels/1241649853658824776/1510977349728866375',
-    resources: process.env.NEXT_PUBLIC_DISCORD_RESOURCES  ?? 'https://discord.com/channels/1241649853658824776/1510979331546026054',
-    // Tech channel (website, apps, tools, tech in general).
-    tech:      process.env.NEXT_PUBLIC_DISCORD_TECH       ?? 'https://discord.com/channels/1241649853658824776/1511072225082736640',
-    // Help-wanted forum - concrete tasks to pick up.
+    invite:     process.env.NEXT_PUBLIC_DISCORD_INVITE      ?? 'https://discord.gg/yDTZF8Umet',
+    research:   process.env.NEXT_PUBLIC_DISCORD_RESEARCH    ?? 'https://discord.com/channels/1241649853658824776/1510981288381911101',
+    journal:    process.env.NEXT_PUBLIC_DISCORD_JOURNAL     ?? '',
+    works:      process.env.NEXT_PUBLIC_DISCORD_WORKS       ?? '',
+    glossary:   process.env.NEXT_PUBLIC_DISCORD_GLOSSARY    ?? '',
+    library:    process.env.NEXT_PUBLIC_DISCORD_LIBRARY     ?? '',
+    wiki:       process.env.NEXT_PUBLIC_DISCORD_WIKI        ?? '',
+    docs:       process.env.NEXT_PUBLIC_DISCORD_DOCS        ?? '',
+    tools:      process.env.NEXT_PUBLIC_DISCORD_TOOLS       ?? '',
+    website:    process.env.NEXT_PUBLIC_DISCORD_WEBSITE     ?? '',
+    github:     process.env.NEXT_PUBLIC_DISCORD_GITHUB      ?? '',
+    discord:    process.env.NEXT_PUBLIC_DISCORD_DISCORD     ?? '',
+    social:     process.env.NEXT_PUBLIC_DISCORD_SOCIAL      ?? '',
+    events:     process.env.NEXT_PUBLIC_DISCORD_EVENTS      ?? '',
     helpWanted: process.env.NEXT_PUBLIC_DISCORD_HELP_WANTED ?? 'https://discord.com/channels/1241649853658824776/1511094479745188054',
+    support:    process.env.NEXT_PUBLIC_DISCORD_SUPPORT     ?? '',
+    general:    process.env.NEXT_PUBLIC_DISCORD_GENERAL     ?? '',
   } as Record<string, string>,
   github: {
     org: process.env.NEXT_PUBLIC_GITHUB_ORG ?? 'https://github.com/co-goods',
@@ -117,17 +129,28 @@ export function resolveGithub(value?: string): string {
   return links.github.org;
 }
 
-// Per-area Discord fallback: a page's URL area (first path segment) picks a
-// channel when the item declares no discord: of its own. Areas outside this
-// map (docs, blog, people, …) fall through to the general invite.
+// Per-area Discord fallback: when a record or page declares no discord: of its
+// own, its URL area picks a channel. The longest matching path prefix wins, so
+// /resources/glossary/x → glossary while /resources → invite.
 const DISCORD_BY_AREA: Record<string, string> = {
-  thinking: 'thinking',
-  resources: 'resources',
-  research: 'research',
+  'research': 'research',
+  'journal': 'journal',
+  'resources/works': 'works',
+  'resources/glossary': 'glossary',
+  'resources/library': 'library',
+  'resources/wiki': 'wiki',
+  'docs': 'docs',
+  'community': 'general',
+  'community/events': 'events',
+  'community/discord': 'invite',
 };
 
-export function discordKeyForArea(area?: string): string | undefined {
-  return area ? DISCORD_BY_AREA[area] : undefined;
+export function discordKeyForArea(slug: string[]): string {
+  for (let n = slug.length; n > 0; n--) {
+    const key = DISCORD_BY_AREA[slug.slice(0, n).join('/')];
+    if (key) return key;
+  }
+  return 'invite';
 }
 
 // One-line positioning statement. Canonical copy lives here; the footer reads

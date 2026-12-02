@@ -29,3 +29,11 @@ label: Visit the GitHub organization
 href: github:org
 variant: primary
 ```
+
+```cta
+heading: Talk about the repositories
+description: Questions about the repositories, pull requests or the build - ask in the GitHub channel on Discord.
+label: Join the conversation
+href: discord:github
+variant: secondary
+```

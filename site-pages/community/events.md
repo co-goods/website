@@ -23,7 +23,7 @@ filter: recurring
 
 ```cta
 label: Join our Discord
-href: discord:invite
+href: discord:events
 variant: primary
 ```
 

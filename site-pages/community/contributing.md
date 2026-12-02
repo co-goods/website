@@ -82,7 +82,7 @@ Start from [Resources](/resources). Glossary and wiki entries are short and a gr
 
 ```cta
 label: Join the conversation
-href: discord:resources
+href: discord:glossary
 variant: secondary
 ```
 
@@ -112,7 +112,7 @@ The code lives in the [GitHub organization](/community/github) - open an issue o
 
 ```cta
 label: Join the conversation
-href: discord:tech
+href: discord:website
 variant: secondary
 ```
 

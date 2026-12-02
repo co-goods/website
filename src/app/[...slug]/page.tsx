@@ -99,7 +99,7 @@ export default async function CatchAll({ params }: PageProps) {
         frontmatter={mergedFrontmatter}
         html={parsed.rendered.html}
         editUrl={editUrlForContentFile(resolved.filepath)}
-        discord={(typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ?? discordKeyForArea(slug[0])}
+        discord={(typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ?? discordKeyForArea(slug)}
       />
     );
   }
@@ -169,7 +169,7 @@ export default async function CatchAll({ params }: PageProps) {
           html={parsed.rendered.html}
           toc={parsed.rendered.toc}
           editUrl={editUrlForContentFile(filepath)}
-          discord={(typeof fm.discord === 'string' ? fm.discord : undefined) ?? discordKeyForArea(slug[0])}
+          discord={(typeof fm.discord === 'string' ? fm.discord : undefined) ?? discordKeyForArea(slug)}
           relevanceHtml={relevanceHtml}
         />
       );
@@ -347,7 +347,7 @@ export default async function CatchAll({ params }: PageProps) {
     editUrl: editUrlForContentFile(resolved.filepath),
     discord:
       (typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ??
-      discordKeyForArea(slug[0]),
+      discordKeyForArea(slug),
   };
 
   // Render the frontmatter `relevance` (why this node matters to us) through the
