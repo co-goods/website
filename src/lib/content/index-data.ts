@@ -6,6 +6,7 @@ import { collections, getCollection, CollectionName } from './collections';
 import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, getGlossaryEntry } from './glossary';
 import { resolvePublisherRef, LIBRARY_PUBLISHERS_PREFIX } from './refs';
+import { allWorks, isReport, WORK_KIND_LABELS } from './works';
 
 export interface IndexItem {
   url: string;
@@ -105,8 +106,10 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
   switch (name) {
     case 'wiki':
       return listFolderAsIndex(folderOf('wiki'), urlPrefixOf('wiki'), 'Wiki', 'Neutral, encyclopedic articles.');
-    case 'essays':
-      return listFolderAsIndex(folderOf('essays'), urlPrefixOf('essays'), 'Essays', 'POV writing.');
+    case 'journal':
+      return getJournalIndex();
+    case 'works':
+      return getWorksIndex();
     case 'insights':
       return listFolderAsIndex(folderOf('insights'), urlPrefixOf('insights'), 'Insights', 'Atomic research findings.');
     case 'observations':
@@ -150,59 +153,6 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
       return listFolderAsIndex(folderOf('standards'), urlPrefixOf('standards'), 'Standards');
     case 'articles':
       return listFolderAsIndex(folderOf('articles'), urlPrefixOf('articles'), 'Articles');
-    case 'blog': {
-      const blogRoot = path.join(CONTENT_ROOT, folderOf('blog'));
-      const items: IndexItem[] = [];
-      if (fs.existsSync(blogRoot)) {
-        for (const year of fs.readdirSync(blogRoot)) {
-          const yearPath = path.join(blogRoot, year);
-          if (!fs.statSync(yearPath).isDirectory()) continue;
-          for (const month of fs.readdirSync(yearPath)) {
-            const monthPath = path.join(yearPath, month);
-            if (!fs.statSync(monthPath).isDirectory()) continue;
-            for (const file of fs.readdirSync(monthPath)) {
-              if (!file.endsWith('.md')) continue;
-              const slug = file.replace(/\.md$/, '');
-              const meta = readMeta(path.join(monthPath, file));
-              items.push({
-                url: `${urlPrefixOf('blog')}/${slug}`,
-                slug,
-                title: meta.title,
-                summary: meta.summary,
-              });
-            }
-          }
-        }
-      }
-      items.sort((a, b) => b.slug.localeCompare(a.slug));
-      return { title: 'Blog', description: 'Project narrative.', items };
-    }
-    case 'reports': {
-      const reportsRoot = path.join(CONTENT_ROOT, folderOf('reports'));
-      const items: IndexItem[] = [];
-      if (fs.existsSync(reportsRoot)) {
-        for (const slug of fs.readdirSync(reportsRoot)) {
-          const slugDir = path.join(reportsRoot, slug);
-          if (!fs.statSync(slugDir).isDirectory()) continue;
-          const versions = fs.readdirSync(slugDir)
-            .filter(v => v.startsWith('v') && fs.statSync(path.join(slugDir, v)).isDirectory())
-            .sort();
-          if (!versions.length) continue;
-          const latest = versions[versions.length - 1];
-          const filepath = path.join(slugDir, latest, `${slug}.md`);
-          if (!fs.existsSync(filepath)) continue;
-          const meta = readMeta(filepath);
-          items.push({
-            url: `${urlPrefixOf('reports')}/${slug}`,
-            slug,
-            title: meta.title,
-            summary: meta.summary,
-          });
-        }
-      }
-      items.sort((a, b) => a.title.localeCompare(b.title));
-      return { title: 'Reports', description: 'Versioned formal compilations.', items };
-    }
     case 'topics':
       return { title: 'Topics', description: 'Cross-collection topic pages.', items: [] };
     default: {
@@ -217,6 +167,67 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
       return { title: name, items: [] };
     }
   }
+}
+
+// ---------- Journal and works ----------
+
+const JOURNAL_KIND_LABELS: Record<string, string> = { essay: 'Essay', post: 'Post', note: 'Note' };
+
+// /journal - newest first by publishedAt (falling back to created).
+export function getJournalIndex(): IndexData {
+  const dir = path.join(CONTENT_ROOT, folderOf('journal'));
+  const items: (IndexItem & { date: string })[] = [];
+  if (fs.existsSync(dir)) {
+    for (const file of fs.readdirSync(dir)) {
+      if (!file.endsWith('.md') || file.startsWith('_') || file === 'INDEX.md') continue;
+      const slug = file.replace(/\.md$/, '');
+      const meta = readMeta(path.join(dir, file));
+      const fm = meta.frontmatter;
+      const date = String(fm.publishedAt ?? fm.created ?? '').slice(0, 10);
+      items.push({
+        url: `${urlPrefixOf('journal')}/${slug}`,
+        slug,
+        title: meta.title,
+        summary: meta.summary,
+        typeLabel: typeof fm.kind === 'string' ? JOURNAL_KIND_LABELS[fm.kind] ?? fm.kind : undefined,
+        published: date || undefined,
+        date,
+      });
+    }
+  }
+  items.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return { title: 'Journal', description: 'Essays, posts and notes: our own voice.', items: items.map(({ date: _d, ...i }) => i) };
+}
+
+function worksAsItems(filter: (fm: Record<string, unknown>) => boolean): IndexItem[] {
+  return allWorks()
+    .filter(w => filter(w.frontmatter))
+    .map(w => {
+      const fm = w.frontmatter;
+      return {
+        url: `${urlPrefixOf('works')}/${w.slug}`,
+        slug: w.slug,
+        title: typeof fm.title === 'string' && fm.title ? fm.title : w.slug,
+        summary: typeof fm.summary === 'string' ? fm.summary : undefined,
+        typeLabel: typeof fm.kind === 'string' ? WORK_KIND_LABELS[fm.kind] ?? fm.kind : undefined,
+      };
+    })
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
+
+// /resources/works - the manifesto and the reports.
+export function getWorksIndex(): IndexData {
+  return { title: 'Works', description: 'Our own heavy pieces: the manifesto and the reports.', items: worksAsItems(() => true) };
+}
+
+// /research/reports - the reports among the works, shown under Research too.
+// Each links to its one home under Works.
+export function getResearchReportsIndex(): IndexData {
+  return {
+    title: 'Reports',
+    description: 'Reports that test our hypotheses. Each lives under Works.',
+    items: worksAsItems(isReport),
+  };
 }
 
 // ---------- Derived views ----------
@@ -343,8 +354,14 @@ export function getLibraryReadingIndex(): IndexData {
 
 // /research/tags - tags actually used by any research-collection item
 export function getResearchTagsIndex(): IndexData {
-  const researchCollections: CollectionName[] = ['insights', 'observations', 'hypotheses', 'reports'];
+  const researchCollections: CollectionName[] = ['insights', 'observations', 'hypotheses'];
   const usedTags = new Set<string>();
+  // Reports live under Works but count as research for their tags.
+  for (const w of allWorks().filter(w => isReport(w.frontmatter))) {
+    for (const t of Array.isArray(w.frontmatter.tags) ? w.frontmatter.tags : []) {
+      if (typeof t === 'string') usedTags.add(t);
+    }
+  }
 
   for (const name of researchCollections) {
     const dir = path.join(CONTENT_ROOT, folderOf(name));
@@ -392,14 +409,14 @@ export interface UmbrellaSection {
 }
 
 export interface UmbrellaIndexData {
-  name: 'thinking' | 'resources' | 'research' | 'docs' | 'library';
+  name: 'resources' | 'research' | 'docs' | 'library';
   title: string;
   description: string;
   sections: UmbrellaSection[];
 }
 
 export function getUmbrellaIndex(
-  name: 'thinking' | 'resources' | 'research' | 'docs' | 'library',
+  name: 'resources' | 'research' | 'docs' | 'library',
 ): UmbrellaIndexData {
   switch (name) {
     case 'docs':
@@ -430,24 +447,14 @@ export function getUmbrellaIndex(
           { heading: 'Publishers', url: LIBRARY_PUBLISHERS_PREFIX, description: 'Organisations that publish works in the library.' },
         ],
       };
-    case 'thinking':
-      return {
-        name,
-        title: 'Thinking',
-        description:
-          'Where we make a case - essays, manifesto, and (later) audio and video pieces. Our voice.',
-        sections: [
-          { heading: 'Essays', url: urlPrefixOf('essays'), description: 'POV writing on co-goods, antirival goods, and adjacent themes.' },
-          { heading: 'Manifesto', url: '/thinking/manifesto', description: 'The foundational statement.' },
-        ],
-      };
     case 'resources':
       return {
         name,
         title: 'Resources',
         description:
-          'Things you can use - encyclopedic reference, term definitions, recommended reading, and (later) tools and templates.',
+          'Things you can use - our works, encyclopedic reference, term definitions, recommended reading, and (later) tools and templates.',
         sections: [
+          { heading: 'Works', url: urlPrefixOf('works'), description: 'Our own heavy pieces: the manifesto and the reports.' },
           { heading: 'Wiki', url: urlPrefixOf('wiki'), description: 'Concept reference, neutral and encyclopedic.' },
           { heading: 'Glossary', url: urlPrefixOf('glossary'), description: 'Definitions of terms used across the site.' },
           { heading: 'Library', url: '/resources/library', description: 'Recommended reading and reference.' },
@@ -463,7 +470,7 @@ export function getUmbrellaIndex(
           { heading: 'Insights', url: urlPrefixOf('insights'), description: 'Atomic findings synthesising observations and sources.' },
           { heading: 'Observations', url: urlPrefixOf('observations'), description: 'External signals from the world.' },
           { heading: 'Hypotheses', url: urlPrefixOf('hypotheses'), description: 'Testable predictions building on insights.' },
-          { heading: 'Reports', url: urlPrefixOf('reports'), description: 'Formal versioned compilations of research.' },
+          { heading: 'Reports', url: '/research/reports', description: 'Reports that test our hypotheses. They live under Works.' },
           { heading: 'Sources', url: '/research/sources', description: 'Library entries cited in research.' },
           { heading: 'Authors', url: '/research/authors', description: 'Cited and external authors referenced in research.' },
           { heading: 'Tags', url: '/research/tags', description: 'Tags appearing in research collections.' },

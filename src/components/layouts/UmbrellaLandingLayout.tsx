@@ -4,16 +4,15 @@ import FilterableIndex from '@/components/FilterableIndex';
 import { IndexData, UmbrellaIndexData } from '@/lib/content/index-data';
 
 interface UmbrellaLandingLayoutProps {
-  name: 'thinking' | 'resources' | 'research' | 'docs' | 'library';
+  name: 'resources' | 'research' | 'docs' | 'library';
   data: UmbrellaIndexData;
   // Optional combined entry list rendered below the nav cards (library only).
   reading?: IndexData;
 }
 
-// The three content pillars each invite participation, deep-linked to the
+// The content pillars each invite participation, deep-linked to the
 // matching section on the community page. docs/library have no such anchor.
 const GET_INVOLVED_AREA: Partial<Record<UmbrellaLandingLayoutProps['name'], string>> = {
-  thinking: 'our thinking',
   resources: 'resources',
   research: 'research',
 };

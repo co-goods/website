@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { CONTENT_ROOT } from './paths';
+import { allWorks } from './works';
 import { collections, CollectionName } from './collections';
 import { allTags, allTopics, getGlossaryEntry } from './glossary';
 import type { IndexData, IndexItem } from './index-data';
@@ -16,7 +17,7 @@ import type { IndexData, IndexItem } from './index-data';
 // Content collections whose items can reference concepts. (Excludes glossary,
 // docs, pages - and the derived tags/topics themselves.)
 const RECORD_COLLECTIONS: CollectionName[] = [
-  'wiki', 'essays',
+  'wiki', 'journal',
   'observations', 'insights', 'hypotheses',
   'books', 'papers', 'publications', 'standards', 'articles',
   'people', 'organizations',
@@ -81,22 +82,9 @@ function allRecords(): RecordRef[] {
     }
   }
 
-  // Blog is nested blog/<year>/<month>/<slug>.md, flat URL /blog/<slug>.
-  const blogRoot = path.join(CONTENT_ROOT, collections.blog.folder);
-  if (fs.existsSync(blogRoot)) {
-    for (const year of fs.readdirSync(blogRoot)) {
-      const yp = path.join(blogRoot, year);
-      if (!fs.statSync(yp).isDirectory()) continue;
-      for (const month of fs.readdirSync(yp)) {
-        const mp = path.join(yp, month);
-        if (!fs.statSync(mp).isDirectory()) continue;
-        for (const file of fs.readdirSync(mp)) {
-          if (!file.endsWith('.md')) continue;
-          const slug = file.replace(/\.md$/, '');
-          pushRecord(out, 'blog', path.join(mp, file), `/blog/${slug}`);
-        }
-      }
-    }
+  // Works: single files and versioned reports (latest version).
+  for (const w of allWorks()) {
+    pushRecord(out, 'works', w.filepath, `${collections.works.urlPrefix}/${w.slug}`);
   }
 
   _records = out;
@@ -105,11 +93,11 @@ function allRecords(): RecordRef[] {
 
 // Human, singular labels per content type - used to group concept-hub members.
 const TYPE_LABELS: Partial<Record<CollectionName, string>> = {
-  wiki: 'Wiki', essays: 'Essay',
+  wiki: 'Wiki', journal: 'Journal', works: 'Work',
   observations: 'Observation', insights: 'Insight', hypotheses: 'Hypothesis',
   books: 'Book', papers: 'Paper', articles: 'Article', standards: 'Standard',
   publications: 'Publication',
-  people: 'Person', organizations: 'Organization', blog: 'Blog post',
+  people: 'Person', organizations: 'Organization',
 };
 
 function toItem(r: RecordRef): IndexItem {

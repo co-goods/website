@@ -16,9 +16,9 @@ interface CollectionIndexLayoutProps {
 // Display order for grouped sections; unknown labels fall to the end.
 const GROUP_ORDER = [
   'Glossary',
-  'Wiki', 'Essay', 'Insight', 'Observation', 'Hypothesis', 'Report',
+  'Journal', 'Work', 'Wiki', 'Insight', 'Observation', 'Hypothesis',
   'Book', 'Paper', 'Article', 'Standard', 'Publication',
-  'Person', 'Organization', 'Blog post',
+  'Person', 'Organization',
 ];
 
 function ItemRow({ item, showType }: { item: IndexItem; showType?: boolean }) {

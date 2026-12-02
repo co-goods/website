@@ -15,12 +15,13 @@ interface NavItem {
 const PUBLIC_NAV: NavItem[] = [];
 
 // Full nav shown when devMode is on (locally + preview deploys).
-// Three audience-first content pillars - Thinking (our voice) → Resources
-// (practical) → Research (rigor). Blog and About live in the footer.
+// Four content sections - Journal (our voice) → Resources (practical) →
+// Research (rigor) → Docs (how Co-Goods works). About lives in the footer.
 const DEV_NAV: NavItem[] = [
-  { label: 'Thinking', href: '/thinking' },
+  { label: 'Journal', href: '/journal' },
   { label: 'Resources', href: '/resources' },
   { label: 'Research', href: '/research' },
+  { label: 'Docs', href: '/docs' },
 ];
 
 // The participation doorway, rendered as a CTA button (not a plain link) and

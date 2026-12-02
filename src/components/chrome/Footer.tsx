@@ -23,9 +23,9 @@ const INITIATIVE: FooterColumn = {
   heading: 'Initiative',
   links: [
     { label: 'About', href: '/about' },
-    { label: 'Manifesto', href: '/thinking/manifesto' },
+    { label: 'Manifesto', href: '/manifesto' },
     { label: 'Roadmap', href: '/roadmap' },
-    { label: 'Blog', href: '/blog' },
+    { label: 'Journal', href: '/journal' },
   ],
 };
 

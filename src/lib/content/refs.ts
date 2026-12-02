@@ -4,6 +4,7 @@ import matter from 'gray-matter';
 import { CollectionName, collections, getCollection } from './collections';
 
 import { CONTENT_ROOT } from './paths';
+import { workFile } from './works';
 
 export interface ResolvedRef {
   url: string;
@@ -113,35 +114,8 @@ export function resolveRef(collection: CollectionName | 'library', slug: string)
   const url = `${cfg.urlPrefix}/${slug}`;
 
   switch (collection) {
-    case 'blog': {
-      const blogRoot = path.join(CONTENT_ROOT, cfg.folder);
-      if (fs.existsSync(blogRoot)) {
-        outer: for (const year of fs.readdirSync(blogRoot)) {
-          const yearPath = path.join(blogRoot, year);
-          if (!fs.statSync(yearPath).isDirectory()) continue;
-          for (const month of fs.readdirSync(yearPath)) {
-            const monthPath = path.join(yearPath, month);
-            if (!fs.statSync(monthPath).isDirectory()) continue;
-            const candidate = path.join(monthPath, `${slug}.md`);
-            if (fs.existsSync(candidate)) {
-              filepath = candidate;
-              break outer;
-            }
-          }
-        }
-      }
-      break;
-    }
-    case 'reports': {
-      const reportFolder = path.join(CONTENT_ROOT, cfg.folder, slug);
-      if (fs.existsSync(reportFolder)) {
-        const versions = fs.readdirSync(reportFolder)
-          .filter(v => v.startsWith('v') && fs.statSync(path.join(reportFolder, v)).isDirectory())
-          .sort();
-        if (versions.length) {
-          filepath = path.join(reportFolder, versions[versions.length - 1], `${slug}.md`);
-        }
-      }
+    case 'works': {
+      filepath = workFile(slug)?.filepath ?? null;
       break;
     }
     default:
@@ -156,7 +130,7 @@ export function resolveRef(collection: CollectionName | 'library', slug: string)
 // Resolve a qualified-path wikilink reference. The wikilink path mirrors
 // the folder layout in the content repo - e.g.
 // `[[research/insights/foo]]` → file at `content/research/insights/foo.md`,
-// URL `/research/insights/foo`. Top-level collections (people, blog,
+// URL `/research/insights/foo`. Top-level collections (people, journal,
 // tags, organizations) keep their single-segment prefix.
 // Bare (no slash) refs default to the topic-aggregation page.
 export function resolveQualifiedRef(qualified: string): ResolvedRef {
@@ -166,7 +140,7 @@ export function resolveQualifiedRef(qualified: string): ResolvedRef {
 
   // Find the collection by longest-matching folder path. Most collections
   // are 2-segment (research/insights, resources/wiki); top-level collections
-  // are 1-segment (people, blog, tags).
+  // are 1-segment (people, journal, tags).
   const cfg = findCollectionByQualified(qualified);
   if (!cfg) {
     return { url: `/${qualified}`, label: qualified.split('/').pop() || qualified, exists: false };

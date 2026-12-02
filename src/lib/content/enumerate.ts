@@ -6,6 +6,7 @@ import { collections, getCollection, CollectionName } from './collections';
 import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, allTags, allTopics } from './glossary';
 import { publisherOrganizationPath } from './refs';
+import { allWorks } from './works';
 
 function listMdSlugs(folder: string): string[] {
   if (!folder) return [];
@@ -14,46 +15,6 @@ function listMdSlugs(folder: string): string[] {
   return fs.readdirSync(dir)
     .filter(f => f.endsWith('.md') && !f.startsWith('template-') && !f.startsWith('_') && f !== 'INDEX.md')
     .map(f => f.replace(/\.md$/, ''));
-}
-
-function listBlogSlugs(): { slug: string }[] {
-  const blogRoot = path.join(CONTENT_ROOT, 'blog');
-  if (!fs.existsSync(blogRoot)) return [];
-  const slugs: { slug: string }[] = [];
-  for (const year of fs.readdirSync(blogRoot)) {
-    const yearPath = path.join(blogRoot, year);
-    if (!fs.statSync(yearPath).isDirectory()) continue;
-    for (const month of fs.readdirSync(yearPath)) {
-      const monthPath = path.join(yearPath, month);
-      if (!fs.statSync(monthPath).isDirectory()) continue;
-      for (const file of fs.readdirSync(monthPath)) {
-        if (file.endsWith('.md')) {
-          slugs.push({ slug: file.replace(/\.md$/, '') });
-        }
-      }
-    }
-  }
-  return slugs;
-}
-
-function listReportPaths(): string[][] {
-  const reportsRoot = path.join(CONTENT_ROOT, 'research', 'reports');
-  if (!fs.existsSync(reportsRoot)) return [];
-  const paths: string[][] = [];
-
-  for (const slug of fs.readdirSync(reportsRoot)) {
-    const slugDir = path.join(reportsRoot, slug);
-    if (!fs.statSync(slugDir).isDirectory()) continue;
-    const versions = fs.readdirSync(slugDir)
-      .filter(v => v.startsWith('v') && fs.statSync(path.join(slugDir, v)).isDirectory())
-      .sort();
-    if (!versions.length) continue;
-
-    paths.push([slug]);
-    for (const v of versions) paths.push([slug, v]);
-  }
-
-  return paths;
 }
 
 // Convert a collection's urlPrefix into the param-array shape that Next.js's
@@ -69,7 +30,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
   const params: { slug: string[] }[] = [];
 
   // Umbrella / URL-grouping landings
-  for (const grouping of ['thinking', 'resources', 'research', 'docs']) {
+  for (const grouping of ['resources', 'research', 'docs']) {
     if (isCollectionEnabled(grouping)) {
       params.push({ slug: [grouping] });
     }
@@ -82,7 +43,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
 
   // Bare-slug collections - enumerate each via its urlPrefix + folder
   const bareSlugCollections: CollectionName[] = [
-    'wiki', 'essays',
+    'wiki', 'journal',
     'observations', 'insights', 'hypotheses',
     'books', 'papers', 'publications', 'standards', 'articles',
     'contributing', 'guides', 'conventions', 'schemas', 'licensing',
@@ -108,29 +69,14 @@ export function enumerateAllParams(): { slug: string[] }[] {
     }
   }
 
-  // Blog (flattened URL)
-  if (isCollectionEnabled('blog')) {
-    const prefix = urlToSlugSegments(collections.blog.urlPrefix);
+  // Works: single files, and reports with a page per version.
+  if (isCollectionEnabled('works')) {
+    const prefix = urlToSlugSegments(collections.works.urlPrefix);
     params.push({ slug: prefix });
-    for (const { slug } of listBlogSlugs()) {
-      params.push({ slug: [...prefix, slug] });
+    for (const w of allWorks()) {
+      params.push({ slug: [...prefix, w.slug] });
+      for (const v of w.versions) params.push({ slug: [...prefix, w.slug, v] });
     }
-  }
-
-  // Reports (folder-per-version)
-  if (isCollectionEnabled('reports')) {
-    const prefix = urlToSlugSegments(collections.reports.urlPrefix);
-    params.push({ slug: prefix });
-    for (const reportPath of listReportPaths()) {
-      params.push({ slug: [...prefix, ...reportPath] });
-    }
-  }
-
-  // Plain-page standalones (rendered via PlainPage layout, not collection items).
-  // The repo CONTRIBUTING.md is GitHub-only; the contribution entry is the
-  // curated /community/contributing composed page.
-  if (fs.existsSync(path.join(CONTENT_ROOT, 'thinking', 'manifesto.md'))) {
-    params.push({ slug: ['thinking', 'manifesto'] });
   }
 
   // Composed pages - website/site-pages/**/<slug>.md served transparently, folder
@@ -163,6 +109,9 @@ export function enumerateAllParams(): { slug: string[] }[] {
   }
   if (isCollectionEnabled('research') || isCollectionEnabled('people')) {
     params.push({ slug: ['research', 'authors'] });
+  }
+  if (isCollectionEnabled('research') || isCollectionEnabled('works')) {
+    params.push({ slug: ['research', 'reports'] });
   }
   if (isCollectionEnabled('organizations') || isCollectionEnabled('books')) {
     params.push({ slug: ['resources', 'library', 'publishers'] });

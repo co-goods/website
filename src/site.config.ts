@@ -19,17 +19,16 @@ const devMode =
 // every collection is reachable regardless of these toggles.
 export const enabledCollections = {
   // Top-level collections
+  journal: false,
+  works: false,
   wiki: false,
-  essays: false,
   insights: false,
   observations: false,
   hypotheses: false,
   glossary: false,
-  blog: false,
   people: false,
   organizations: false,
   tags: false,
-  reports: false,
   topics: false,
   pages: true,
   // Per-entity library collections (under /resources/library/)
@@ -45,7 +44,6 @@ export const enabledCollections = {
   guides: false,
   licensing: false,
   // URL groupings - reachable when devMode or when any child is enabled.
-  thinking: false,
   resources: false,
   research: false,
   docs: false,
@@ -62,7 +60,7 @@ export const enabledPages = {
 // Everything else is noindex,nofollow.
 export const indexablePaths = new Set<string>([
   '/',
-  '/thinking/manifesto',
+  '/resources/works/manifesto',
   '/about',
   // Add to this set only when a page is ready for public discovery.
 ]);

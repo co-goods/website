@@ -87,17 +87,17 @@ variant: secondary
 ```
 
 ```prose
-id: thinking
+id: journal
 ```
-## Thinking
+## Journal
 
-Thinking is our point of view - **essays** and the **manifesto**. Argue a position, respond to an existing piece, or draft something new. This is the most editorial area, so substantial pieces go through review on the way in.
+The journal is our point of view - **essays**, **posts** and **notes**. Argue a position, respond to an existing piece, or draft something new. This is the most editorial area, so substantial pieces go through review on the way in.
 
-See [Thinking](/thinking) for the current writing.
+See the [Journal](/journal) for the current writing.
 
 ```cta
 label: Join the conversation
-href: discord:thinking
+href: discord:journal
 variant: secondary
 ```
 

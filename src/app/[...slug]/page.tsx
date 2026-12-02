@@ -15,6 +15,7 @@ import {
   getLibraryReadingIndex,
   getResearchAuthorsIndex,
   getLibraryPublishersIndex,
+  getResearchReportsIndex,
   getResearchSourcesIndex,
   getResearchTagsIndex,
   getUmbrellaIndex,
@@ -32,7 +33,8 @@ import CollectionIndexLayout from '@/components/layouts/CollectionIndexLayout';
 import LicenseBadge from '@/components/LicenseBadge';
 import UmbrellaLandingLayout from '@/components/layouts/UmbrellaLandingLayout';
 import WikiArticle from '@/components/layouts/WikiArticle';
-import EssayDetail from '@/components/layouts/EssayDetail';
+import JournalEntry from '@/components/layouts/JournalEntry';
+import WorkDetail from '@/components/layouts/WorkDetail';
 import LibraryEntry from '@/components/layouts/LibraryEntry';
 import InsightDetail from '@/components/layouts/InsightDetail';
 import ObservationDetail from '@/components/layouts/ObservationDetail';
@@ -41,7 +43,6 @@ import PersonProfile from '@/components/layouts/PersonProfile';
 import OrganizationProfile from '@/components/layouts/OrganizationProfile';
 import { DraftBanner } from '@/components/layouts/atoms';
 import GlossaryTerm from '@/components/layouts/GlossaryTerm';
-import BlogPost from '@/components/layouts/BlogPost';
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -117,7 +118,7 @@ export default async function CatchAll({ params }: PageProps) {
     );
   }
 
-  // Umbrella landings - /thinking, /resources, /research, /resources/library
+  // Umbrella landings - /resources, /research, /docs, /resources/library
   if (resolved.kind === 'umbrella') {
     const data = getUmbrellaIndex(resolved.name);
     const reading = resolved.name === 'library' ? getLibraryReadingIndex() : undefined;
@@ -164,6 +165,15 @@ export default async function CatchAll({ params }: PageProps) {
           editUrl={editUrlForContentFile(filepath)}
           discord={(typeof fm.discord === 'string' ? fm.discord : undefined) ?? discordKeyForArea(slug[0])}
           relevanceHtml={relevanceHtml}
+        />
+      );
+    }
+    if (resolved.view === 'research-reports') {
+      return (
+        <CollectionIndexLayout
+          data={getResearchReportsIndex()}
+          collectionName="works"
+          segments={['research', 'reports']}
         />
       );
     }
@@ -344,8 +354,10 @@ export default async function CatchAll({ params }: PageProps) {
   switch (resolved.collection.layout) {
     case 'WikiArticle':
       return <WikiArticle {...articleProps} relevanceHtml={relevanceHtml} />;
-    case 'EssayDetail':
-      return <EssayDetail {...articleProps} />;
+    case 'JournalEntry':
+      return <JournalEntry {...articleProps} />;
+    case 'WorkDetail':
+      return <WorkDetail {...articleProps} />;
     case 'LibraryEntry': {
       // Key points are written text like the body: render each through the
       // markdown pipeline so licence chips and wikilinks work in them too.
@@ -368,8 +380,6 @@ export default async function CatchAll({ params }: PageProps) {
       return <OrganizationProfile {...articleProps} relevanceHtml={relevanceHtml} />;
     case 'GlossaryTerm':
       return <GlossaryTerm {...articleProps} facets={getGlossaryFacets(slug[slug.length - 1])} relevanceHtml={relevanceHtml} />;
-    case 'BlogPost':
-      return <BlogPost {...articleProps} />;
     default:
       return (
         <ArticleLayout
