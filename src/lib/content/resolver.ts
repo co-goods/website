@@ -6,6 +6,7 @@ import { CONTENT_ROOT } from './paths';
 import { glossaryFilePath } from './glossary';
 import { publisherOrganizationPath } from './refs';
 import { workFile } from './works';
+import { renamedMap, wantedMap, Wanted } from './wanted';
 
 export interface ResolvedPage {
   kind: 'page';
@@ -221,7 +222,19 @@ function resolveDerived(slug: string[]): ResolvedDerived | null {
 
 // ---------- Public entrypoint ----------
 
-export type ResolveResult = Resolved | ResolvedUmbrella | ResolvedDerived;
+// A link target that does not exist yet, in a collection that grows by request.
+export interface ResolvedWanted {
+  kind: 'wanted';
+  wanted: Wanted;
+}
+
+// The old URL of a renamed record.
+export interface ResolvedRedirect {
+  kind: 'redirect';
+  to: string;
+}
+
+export type ResolveResult = Resolved | ResolvedUmbrella | ResolvedDerived | ResolvedWanted | ResolvedRedirect;
 
 export function resolveUrl(slug: string[]): ResolveResult | null {
   // Plain-page standalones first (none at present).
@@ -241,7 +254,16 @@ export function resolveUrl(slug: string[]): ResolveResult | null {
   if (index) return index;
 
   // Fallback: unclaimed single segments map to site-pages/<slug>.md (website repo).
-  return resolvePagesPage(slug);
+  const sitePage = resolvePagesPage(slug);
+  if (sitePage) return sitePage;
+
+  // Nothing at this URL: a renamed record's old URL, or a wanted record.
+  const url = '/' + slug.join('/');
+  const to = renamedMap().get(url);
+  if (to) return { kind: 'redirect', to };
+  const wanted = wantedMap().get(url);
+  if (wanted) return { kind: 'wanted', wanted };
+  return null;
 }
 
 // Convenience: build a URL for a collection slug at the right prefix.

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { resolveRef, resolveQualifiedRef, ResolvedRef } from '@/lib/content/refs';
 import { CollectionName } from '@/lib/content/collections';
+import { allTags } from '@/lib/content/glossary';
 import LicenseBadge from '@/components/LicenseBadge';
 
 // ---------- DraftBanner ----------
@@ -57,10 +58,20 @@ export function ExampleBanner({ example }: { example?: unknown }) {
 
 export function TagList({ tags }: { tags?: unknown }) {
   if (!Array.isArray(tags) || tags.length === 0) return null;
+  const knownTags = new Set(allTags().map(e => e.slug));
   return (
     <ul className="not-prose flex flex-wrap gap-2 my-3" data-hovercard>
       {tags.map((t) => {
         const slug = String(t);
+        // Only a glossary entry flagged as a tag has a tag page; anything else
+        // shows as plain text (and is on the build's warnings list).
+        if (!knownTags.has(slug)) {
+          return (
+            <li key={slug}>
+              <span className="inline-block rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-500">{slug}</span>
+            </li>
+          );
+        }
         return (
           <li key={slug}>
             <Link

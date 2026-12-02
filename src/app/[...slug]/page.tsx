@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
@@ -32,6 +32,7 @@ import DocCardListing from '@/components/docs/DocCardListing';
 import PlainPageLayout from '@/components/layouts/PlainPageLayout';
 import CollectionIndexLayout from '@/components/layouts/CollectionIndexLayout';
 import LicenseBadge from '@/components/LicenseBadge';
+import WantedPage from '@/components/layouts/WantedPage';
 import HomesLine from '@/components/HomesLine';
 import UmbrellaLandingLayout from '@/components/layouts/UmbrellaLandingLayout';
 import WikiArticle from '@/components/layouts/WikiArticle';
@@ -68,6 +69,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           : url,
     },
   };
+  if (resolved?.kind === 'wanted' || resolved?.kind === 'redirect') {
+    return { ...alternates, robots: { index: false, follow: false } };
+  }
   // Archived and `listed: false` records stay reachable but are never indexed.
   if (resolved && (resolved.kind === 'page' || resolved.kind === 'standalone') && resolved.filepath.endsWith('.md')) {
     const fm = matter(fs.readFileSync(resolved.filepath, 'utf8')).data;
@@ -86,6 +90,12 @@ export default async function CatchAll({ params }: PageProps) {
   const { slug } = await params;
   const resolved = resolveUrl(slug);
   if (!resolved) notFound();
+
+  // The old URL of a renamed record.
+  if (resolved.kind === 'redirect') permanentRedirect(resolved.to);
+
+  // A record that is linked to but not written yet.
+  if (resolved.kind === 'wanted') return <WantedPage wanted={resolved.wanted} segments={slug} />;
 
   // Plain-page standalones (manifesto, root CONTRIBUTING.md). Rendered via
   // PlainPageLayout - title + body, no collection chrome.

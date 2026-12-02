@@ -7,6 +7,7 @@ import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, allTags, allTopics } from './glossary';
 import { publisherOrganizationPath } from './refs';
 import { allWorks } from './works';
+import { renamedMap, wantedMap } from './wanted';
 import { isRendered } from './visibility';
 import matter from 'gray-matter';
 
@@ -72,6 +73,11 @@ export function enumerateAllParams(): { slug: string[] }[] {
       params.push({ slug: [...prefix, entry.slug] });
     }
   }
+
+  // Wanted records (links to records that do not exist yet) and the old URLs
+  // of renamed records.
+  for (const url of wantedMap().keys()) params.push({ slug: urlToSlugSegments(url) });
+  for (const url of renamedMap().keys()) params.push({ slug: urlToSlugSegments(url) });
 
   // Works: single files, and reports with a page per version.
   if (isCollectionEnabled('works')) {
