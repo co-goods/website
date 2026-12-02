@@ -8,7 +8,7 @@
 //
 // Note: Grund is currently early-stage. Many semantic / component tokens are
 // still placeholders (TODO values). Treat token consumption as
-// forward-compatible — code against the structure now; values stabilize as
+// forward-compatible - code against the structure now; values stabilize as
 // Grund evolves.
 
 export {

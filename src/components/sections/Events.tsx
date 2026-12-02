@@ -12,7 +12,7 @@ import { loadEvents, type CoGoodsEvent, type EventKind } from '@/lib/events';
 // filtering into a small client component (ship all events, split on the
 // client's current date).
 //
-// TODO: migrate to Grund — the event card is a candidate Grund Component once
+// TODO: migrate to Grund - the event card is a candidate Grund Component once
 // the design system covers cards.
 
 type EventFilter = 'upcoming' | 'past' | 'all' | 'recurring';
@@ -50,7 +50,7 @@ function formatWhen(start: string, end?: string): string {
       timeStyle: 'short',
       timeZone: 'UTC',
     }).format(new Date(endMs));
-    return `${base} – ${endTime}`;
+    return `${base} - ${endTime}`;
   }
   return base;
 }
@@ -84,7 +84,7 @@ export default function Events({ filter = 'upcoming', limit, heading }: EventsPr
               ? 'No recurring sessions yet.'
               : filter === 'past'
                 ? 'No past events yet.'
-                : 'No upcoming events scheduled — check back soon.'}
+                : 'No upcoming events scheduled - check back soon.'}
           </p>
         ) : (
           <ul className="space-y-4">

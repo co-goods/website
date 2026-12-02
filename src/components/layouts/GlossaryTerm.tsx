@@ -23,7 +23,7 @@ interface GlossaryTermProps {
   relevanceHtml?: string;
 }
 
-// The "portal": below the definition, surface the roles this concept plays —
+// The "portal": below the definition, surface the roles this concept plays -
 // a topic hub, a tag listing, a long-form wiki facet, a catalogued library
 // work. All render in one consistent style: a label, the linked item(s), and
 // an optional "see all" when there are more than the preview shows.
@@ -58,9 +58,9 @@ function FacetSection({
 }
 
 // Two distinct kinds of cross-link:
-//   FORMS  — the same concept in another collection (wiki article, library work).
+//   FORMS  - the same concept in another collection (wiki article, library work).
 //            "This concept, elsewhere."
-//   ROLES  — the concept used to organise other content (topic hub, tag listing).
+//   ROLES  - the concept used to organise other content (topic hub, tag listing).
 //            "Browse other content by this concept."
 function FacetPortal({ facets }: { facets: GlossaryFacets }) {
   const hasForms = facets.wiki || facets.library;
@@ -105,7 +105,7 @@ function FacetPortal({ facets }: { facets: GlossaryFacets }) {
 interface ClassEntry {
   type?: string;
   definitions?: string[];
-  // Definitions pre-rendered to HTML (so inline markdown — code, emphasis —
+  // Definitions pre-rendered to HTML (so inline markdown - code, emphasis -
   // resolves rather than showing as literal source).
   definitionsHtml?: string[];
   forms?: Record<string, string>;
@@ -221,7 +221,7 @@ export default async function GlossaryTerm({ segments, frontmatter, html, toc, o
   const relationships = (frontmatter.relationships as Record<string, unknown>) || {};
   const relatedTerms = Array.isArray(relationships.related_terms) ? relationships.related_terms : [];
   // Resolve each related concept to its title + canonical URL (topic hub if the
-  // term is a topic, else its glossary entry — same rule as bare body links).
+  // term is a topic, else its glossary entry - same rule as bare body links).
   const relatedLinks = relatedTerms.map(s => {
     const slug = String(s);
     const e = getGlossaryEntry(slug);
@@ -246,7 +246,7 @@ export default async function GlossaryTerm({ segments, frontmatter, html, toc, o
   );
   const cmpRows = (Array.isArray(comparison?.detailed_comparison) ? comparison!.detailed_comparison : []) as ComparisonRow[];
 
-  // "Not to be confused with" — sibling concepts this one is conflated with.
+  // "Not to be confused with" - sibling concepts this one is conflated with.
   const ntbcw = Array.isArray(frontmatter.not_to_be_confused_with) ? frontmatter.not_to_be_confused_with : [];
   const ntbcwLinks = ntbcw.map(s => {
     const slug = String(s);

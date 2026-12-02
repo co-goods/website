@@ -37,7 +37,7 @@ export const SECTION_REGISTRY: Record<string, RegistryEntry> = {
   team: { component: Team, body: false },
 };
 
-// Body flags only — handed to the parser, which stays component-agnostic.
+// Body flags only - handed to the parser, which stays component-agnostic.
 export const SECTION_SPECS: SectionSpecMap = Object.fromEntries(
   Object.entries(SECTION_REGISTRY).map(([name, { body }]) => [name, { body }])
 );

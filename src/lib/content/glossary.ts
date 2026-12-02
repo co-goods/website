@@ -26,7 +26,7 @@ export interface GlossaryEntry {
   filepath: string;
 }
 
-// The letter-folder a slug lives in (first char if a–z, else `_`).
+// The letter-folder a slug lives in (first char if a-z, else `_`).
 export function glossaryLetter(slug: string): string {
   const c = slug[0]?.toLowerCase() ?? '_';
   return c >= 'a' && c <= 'z' ? c : '_';

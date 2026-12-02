@@ -18,10 +18,10 @@ interface ImageProps {
 
 // Wraps next/image with caption + attribution support. For decorative images,
 // pass alt="". For above-the-fold (hero) images, pass priority for LCP.
-// Media carries its own license, independent of the surrounding content —
+// Media carries its own license, independent of the surrounding content -
 // see the credit/license fields.
 //
-// TODO: migrate to Grund — the responsive image + aspect-ratio box belong in
+// TODO: migrate to Grund - the responsive image + aspect-ratio box belong in
 // a Grund Figure/ResponsiveImage Component (aspect-ratios foundation); the
 // authoring vocabulary and license semantics stay in this section.
 
@@ -60,7 +60,7 @@ export default function Image({
               className="w-full h-auto"
             />
           ) : (
-            // Fallback when explicit dimensions aren't provided — rely on
+            // Fallback when explicit dimensions aren't provided - rely on
             // the figure's aspect-ratio container. next/image with `fill`
             // requires a positioned parent.
             <div className="relative w-full aspect-[16/9]">

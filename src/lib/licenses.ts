@@ -7,7 +7,8 @@ export interface ResolvedLicense {
   id: string;
   /** Friendly display label, e.g. "CC BY-SA 4.0". */
   label: string;
-  /** Canonical URL for the license text. */
+  /** Canonical URL for the license text; empty for a custom `LicenseRef-` id,
+   *  which has no public page. */
   url: string;
 }
 
@@ -18,6 +19,9 @@ const KNOWN: Record<string, { label: string; url: string }> = {
   'CC0-1.0': { label: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' },
   'MIT': { label: 'MIT', url: 'https://opensource.org/license/mit' },
   'Community-Spec-1.0': { label: 'Community Spec 1.0', url: 'https://spdx.org/licenses/Community-Spec-1.0.html' },
+  // SPDX has no id for ordinary copyright; this custom reference is the one
+  // the library uses for copyrighted works.
+  'LicenseRef-All-Rights-Reserved': { label: 'All rights reserved', url: '' },
 };
 
 /**
@@ -32,13 +36,17 @@ export function resolveLicense(spdx: unknown): ResolvedLicense | null {
   if (known) return { id, ...known };
   // Only treat a plausible SPDX id as such; otherwise it's unresolvable.
   if (!/^[A-Za-z0-9.+-]+$/.test(id)) return null;
+  // Custom references are not on the SPDX list, so they get no link.
+  if (id.startsWith('LicenseRef-')) {
+    return { id, label: id.slice('LicenseRef-'.length).replace(/-/g, ' '), url: '' };
+  }
   return { id, label: id, url: `https://spdx.org/licenses/${id}.html` };
 }
 
 // ---- Inline chip rendering for the markdown pipeline ----
 // `remark-html` strips raw HTML, so instead of emitting chip markup into the
 // markdown (which would be sanitized away), the link processor and the fence
-// plugin emit a SENTINEL — plain text that passes through markdown rendering and
+// plugin emit a SENTINEL - plain text that passes through markdown rendering and
 // sanitization untouched. After rendering, `renderLicenseSentinels` swaps each
 // sentinel for the chip HTML. That way we inject only our own trusted, escaped
 // markup, without relaxing sanitization for any author-supplied HTML.
@@ -60,7 +68,9 @@ function chipHtml(id: string): string {
   if (!r) return escapeHtml(id);
   return (
     `<span class="not-prose inline-flex items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-700 align-middle">` +
-    `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer license" class="text-gray-700 hover:text-indigo-700 hover:underline">${escapeHtml(r.label)}</a>` +
+    (r.url
+      ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer license" class="text-gray-700 hover:text-indigo-700 hover:underline">${escapeHtml(r.label)}</a>`
+      : escapeHtml(r.label)) +
     `</span>`
   );
 }

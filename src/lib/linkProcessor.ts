@@ -19,8 +19,8 @@
  *      [[people/jane-doe|Jane Doe]]
  *        → /people/jane-doe (link text: "Jane Doe")
  *
- *      [[resources/library/publishers/example-press]]
- *        → /resources/library/publishers/example-press
+ *      [[resources/library/publications/example-journal]]
+ *        → /resources/library/publications/example-journal
  *
  *    The first segment must be a recognised umbrella (`research`,
  *    `resources`, `thinking`) or a top-level collection name (`people`,
@@ -36,6 +36,14 @@
 import { collections, CollectionName } from './content/collections';
 import { resolveLicense, licenseSentinel } from './licenses';
 import { conceptUrl } from './content/glossary';
+import { publisherOrganizationPath, LIBRARY_PUBLISHERS_PREFIX } from './content/refs';
+
+export interface LinkOptions {
+  // On a library item, a link to a publishing organisation goes to its page
+  // under the library rather than the organisation page. Content always links
+  // the canonical `[[organizations/<slug>]]`; the site picks the path.
+  publishersInLibrary?: boolean;
+}
 
 // First-segment vocabulary recognised in qualified wikilinks. Umbrellas
 // + top-level collections.
@@ -81,9 +89,17 @@ function withCodeRegionsMasked(content: string, transform: (s: string) => string
   return result;
 }
 
-function transformWikilinks(content: string): string {
+function transformWikilinks(content: string, opts: LinkOptions = {}): string {
+  const qualifiedUrl = (linkPath: string): string => {
+    const org = /^organizations\/([a-z0-9-]+)$/.exec(linkPath);
+    if (opts.publishersInLibrary && org && publisherOrganizationPath(org[1])) {
+      return `${LIBRARY_PUBLISHERS_PREFIX}/${org[1]}`;
+    }
+    return buildUrlFromQualifiedPath(linkPath);
+  };
+
   // 0. Inline license reference: [[license:CC-BY-4.0]] → an inline license chip.
-  //    Emits a sentinel (swapped for chip HTML after sanitization — see
+  //    Emits a sentinel (swapped for chip HTML after sanitization - see
   //    licenses.ts). Runs first; the generic handlers below only match lowercase,
   //    slash-only paths, so a license token (colon + uppercase) never reaches them.
   content = content.replace(
@@ -96,7 +112,7 @@ function transformWikilinks(content: string): string {
     /\[\[([a-z0-9\-/]+)\|([^\]]+)\]\]/g,
     (_match, linkPath, display) => {
       if (isQualified(linkPath)) {
-        return `[${display}](${buildUrlFromQualifiedPath(linkPath)})`;
+        return `[${display}](${qualifiedUrl(linkPath)})`;
       }
       // Bare slug = a glossary concept: topic hub if topic, else glossary entry
       // (aliases resolve to their host). Unknown concepts fall through to the
@@ -111,7 +127,7 @@ function transformWikilinks(content: string): string {
     (_match, linkPath) => {
       if (isQualified(linkPath)) {
         const lastSegment = linkPath.split('/').pop();
-        return `[${lastSegment}](${buildUrlFromQualifiedPath(linkPath)})`;
+        return `[${lastSegment}](${qualifiedUrl(linkPath)})`;
       }
       return `[${linkPath}](${conceptUrl(linkPath) ?? `/resources/glossary/${linkPath}`})`;
     },
@@ -120,8 +136,8 @@ function transformWikilinks(content: string): string {
   return content;
 }
 
-export function processObsidianLinks(content: string): string {
-  return withCodeRegionsMasked(content, transformWikilinks);
+export function processObsidianLinks(content: string, opts: LinkOptions = {}): string {
+  return withCodeRegionsMasked(content, s => transformWikilinks(s, opts));
 }
 
 // Re-exported for use by other modules if they need the recognised set.

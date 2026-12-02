@@ -5,7 +5,7 @@ import Link from 'next/link';
 // on composed pages. A card with `href` is clickable as a whole; `cta` adds a
 // visible "read more" affordance. `id` makes the card an in-page anchor target.
 //
-// TODO: migrate to Grund — the canonical card Component once the design system
+// TODO: migrate to Grund - the canonical card Component once the design system
 // covers cards.
 
 export interface CardProps {
