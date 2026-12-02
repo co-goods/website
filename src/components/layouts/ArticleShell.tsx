@@ -3,6 +3,7 @@ import { TocEntry } from '@/lib/markdown';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import type { OverlaySlots } from '@/lib/overlays';
 import ContributeCallout from '@/components/sections/ContributeCallout';
+import HomesLine from '@/components/HomesLine';
 import { Breadcrumb } from './atoms';
 
 // Two-column shell: main column for header + body, optional right rail for TOC.
@@ -46,6 +47,7 @@ export default function ArticleShell({
           {overlay && overlay.bodyBefore.length > 0 && <SectionRenderer sections={overlay.bodyBefore} />}
           {children}
           {overlay && overlay.bodyAfter.length > 0 && <SectionRenderer sections={overlay.bodyAfter} />}
+          <HomesLine path={'/' + segments.join('/')} editUrl={editUrl} />
           <ContributeCallout editUrl={editUrl} discord={discord} />
         </article>
         {(showToc || showSidebarOverlay) && (

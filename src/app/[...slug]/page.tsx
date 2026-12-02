@@ -32,6 +32,7 @@ import DocCardListing from '@/components/docs/DocCardListing';
 import PlainPageLayout from '@/components/layouts/PlainPageLayout';
 import CollectionIndexLayout from '@/components/layouts/CollectionIndexLayout';
 import LicenseBadge from '@/components/LicenseBadge';
+import HomesLine from '@/components/HomesLine';
 import UmbrellaLandingLayout from '@/components/layouts/UmbrellaLandingLayout';
 import WikiArticle from '@/components/layouts/WikiArticle';
 import JournalEntry from '@/components/layouts/JournalEntry';
@@ -326,6 +327,7 @@ export default async function CatchAll({ params }: PageProps) {
           className="prose prose-slate max-w-none"
           dangerouslySetInnerHTML={{ __html: parsed.rendered.html }}
         />
+        <HomesLine path={url} editUrl={editUrlForContentFile(resolved.filepath)} />
       </DocLayout>
     );
   }
