@@ -18,7 +18,7 @@ import type { IndexData, IndexItem } from './index-data';
 const RECORD_COLLECTIONS: CollectionName[] = [
   'wiki', 'essays',
   'observations', 'insights', 'hypotheses',
-  'books', 'papers', 'publishers', 'publications', 'standards', 'articles',
+  'books', 'papers', 'publications', 'standards', 'articles',
   'people', 'organizations',
 ];
 
@@ -108,7 +108,7 @@ const TYPE_LABELS: Partial<Record<CollectionName, string>> = {
   wiki: 'Wiki', essays: 'Essay',
   observations: 'Observation', insights: 'Insight', hypotheses: 'Hypothesis',
   books: 'Book', papers: 'Paper', articles: 'Article', standards: 'Standard',
-  publishers: 'Publisher', publications: 'Publication',
+  publications: 'Publication',
   people: 'Person', organizations: 'Organization', blog: 'Blog post',
 };
 
@@ -180,7 +180,7 @@ export function getTopicHub(slug: string): IndexData | null {
 // The library collections a concept may also be catalogued in (the SPDX case:
 // a glossary concept whose work is a `standards` library entry).
 const LIBRARY_COLLECTIONS: CollectionName[] = [
-  'books', 'papers', 'articles', 'standards', 'publishers', 'publications',
+  'books', 'papers', 'articles', 'standards', 'publications',
 ];
 
 export interface FacetPreview {

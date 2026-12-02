@@ -5,6 +5,7 @@ import { collections, getCollection, CollectionName } from './collections';
 
 import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, allTags, allTopics } from './glossary';
+import { publisherOrganizationPath } from './refs';
 
 function listMdSlugs(folder: string): string[] {
   if (!folder) return [];
@@ -74,7 +75,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
     }
   }
   if (isCollectionEnabled('books') || isCollectionEnabled('papers') ||
-      isCollectionEnabled('publishers') || isCollectionEnabled('publications') ||
+      isCollectionEnabled('publications') ||
       isCollectionEnabled('standards') || isCollectionEnabled('articles')) {
     params.push({ slug: ['resources', 'library'] });
   }
@@ -83,8 +84,8 @@ export function enumerateAllParams(): { slug: string[] }[] {
   const bareSlugCollections: CollectionName[] = [
     'wiki', 'essays',
     'observations', 'insights', 'hypotheses',
-    'books', 'papers', 'publishers', 'publications', 'standards', 'articles',
-    'conventions', 'schemas', 'contributing',
+    'books', 'papers', 'publications', 'standards', 'articles',
+    'contributing', 'guides', 'conventions', 'schemas', 'licensing',
     'people', 'organizations',
   ];
   for (const name of bareSlugCollections) {
@@ -162,6 +163,18 @@ export function enumerateAllParams(): { slug: string[] }[] {
   }
   if (isCollectionEnabled('research') || isCollectionEnabled('people')) {
     params.push({ slug: ['research', 'authors'] });
+  }
+  if (isCollectionEnabled('organizations') || isCollectionEnabled('books')) {
+    params.push({ slug: ['resources', 'library', 'publishers'] });
+    // One page per publishing organisation, under the library.
+    const orgDir = path.join(CONTENT_ROOT, collections.organizations.folder);
+    if (fs.existsSync(orgDir)) {
+      for (const file of fs.readdirSync(orgDir)) {
+        if (!file.endsWith('.md') || file.startsWith('_')) continue;
+        const slug = file.replace(/\.md$/, '');
+        if (publisherOrganizationPath(slug)) params.push({ slug: ['resources', 'library', 'publishers', slug] });
+      }
+    }
   }
 
   // /tags + /tags/<slug> - derived from glossary entries flagged tag: true

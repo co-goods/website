@@ -14,6 +14,7 @@ import {
   getCollectionIndex,
   getLibraryReadingIndex,
   getResearchAuthorsIndex,
+  getLibraryPublishersIndex,
   getResearchSourcesIndex,
   getResearchTagsIndex,
   getUmbrellaIndex,
@@ -21,6 +22,7 @@ import {
 import { getTagsIndex, getTopicsIndex, getTagListing, getTopicHub, getGlossaryFacets } from '@/lib/content/concepts';
 import { enumerateAllParams } from '@/lib/content/enumerate';
 import { editUrlForContentFile } from '@/lib/content/source';
+import { publisherOrganizationPath } from '@/lib/content/refs';
 import { getDocsTree, findPrevNext, docCrumbs, groupCrumbs, findGroup } from '@/lib/content/docs';
 import ArticleLayout from '@/components/layouts/ArticleLayout';
 import DocLayout from '@/components/layouts/DocLayout';
@@ -36,6 +38,8 @@ import InsightDetail from '@/components/layouts/InsightDetail';
 import ObservationDetail from '@/components/layouts/ObservationDetail';
 import HypothesisDetail from '@/components/layouts/HypothesisDetail';
 import PersonProfile from '@/components/layouts/PersonProfile';
+import OrganizationProfile from '@/components/layouts/OrganizationProfile';
+import { DraftBanner } from '@/components/layouts/atoms';
 import GlossaryTerm from '@/components/layouts/GlossaryTerm';
 import BlogPost from '@/components/layouts/BlogPost';
 
@@ -50,8 +54,17 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const url = '/' + slug.join('/');
-  // Every page is its own canonical.
-  const alternates = { alternates: { canonical: url } };
+  // Every page is its own canonical, except a publisher's library page, which
+  // shows the same record as its organisation page.
+  const resolved = resolveUrl(slug);
+  const alternates = {
+    alternates: {
+      canonical:
+        resolved?.kind === 'derived' && resolved.view === 'library-publisher' && resolved.slug
+          ? `/organizations/${resolved.slug}`
+          : url,
+    },
+  };
   if (isIndexable(url)) {
     return alternates;
   }
@@ -96,8 +109,8 @@ export default async function CatchAll({ params }: PageProps) {
     return (
       <DocLayout tree={tree} currentUrl="/docs" crumbs={[{ label: 'Docs' }]}>
         <DocCardListing
-          title="Documentation"
-          description="How content is organised, and how to contribute."
+          title="Docs"
+          description="How Co-Goods works and how to take part."
           cards={cards}
         />
       </DocLayout>
@@ -130,6 +143,36 @@ export default async function CatchAll({ params }: PageProps) {
           data={data}
           collectionName="tags"
           segments={['research', 'tags']}
+        />
+      );
+    }
+    if (resolved.view === 'library-publisher' && resolved.slug) {
+      const filepath = publisherOrganizationPath(resolved.slug);
+      if (!filepath) notFound();
+      const parsed = await readAndRender(filepath);
+      const fm = parsed.frontmatter;
+      const relevanceHtml =
+        typeof fm.relevance === 'string' && fm.relevance.trim()
+          ? (await renderMarkdown(fm.relevance)).html
+          : undefined;
+      return (
+        <OrganizationProfile
+          segments={slug}
+          frontmatter={fm}
+          html={parsed.rendered.html}
+          toc={parsed.rendered.toc}
+          editUrl={editUrlForContentFile(filepath)}
+          discord={(typeof fm.discord === 'string' ? fm.discord : undefined) ?? discordKeyForArea(slug[0])}
+          relevanceHtml={relevanceHtml}
+        />
+      );
+    }
+    if (resolved.view === 'library-publishers') {
+      return (
+        <CollectionIndexLayout
+          data={getLibraryPublishersIndex()}
+          collectionName="organizations"
+          segments={['resources', 'library', 'publishers']}
         />
       );
     }
@@ -260,6 +303,7 @@ export default async function CatchAll({ params }: PageProps) {
         next={next}
       >
         <h1 className="text-3xl font-bold text-gray-900 mb-6">{title}</h1>
+        <DraftBanner stage={mergedFrontmatter.stage} />
         <div
           className="prose prose-slate max-w-none"
           dangerouslySetInnerHTML={{ __html: parsed.rendered.html }}
@@ -308,7 +352,7 @@ export default async function CatchAll({ params }: PageProps) {
       const keyPointsHtml = await Promise.all(
         (Array.isArray(mergedFrontmatter.key_points) ? mergedFrontmatter.key_points : [])
           .filter(p => p != null && String(p).trim())
-          .map(async p => unwrapSoleParagraph((await renderMarkdown(String(p))).html)),
+          .map(async p => unwrapSoleParagraph((await renderMarkdown(String(p), { publishersInLibrary: true })).html)),
       );
       return <LibraryEntry {...articleProps} relevanceHtml={relevanceHtml} keyPointsHtml={keyPointsHtml} />;
     }
@@ -320,6 +364,8 @@ export default async function CatchAll({ params }: PageProps) {
       return <HypothesisDetail {...articleProps} />;
     case 'PersonProfile':
       return <PersonProfile {...articleProps} relevanceHtml={relevanceHtml} />;
+    case 'OrganizationProfile':
+      return <OrganizationProfile {...articleProps} relevanceHtml={relevanceHtml} />;
     case 'GlossaryTerm':
       return <GlossaryTerm {...articleProps} facets={getGlossaryFacets(slug[slug.length - 1])} relevanceHtml={relevanceHtml} />;
     case 'BlogPost':

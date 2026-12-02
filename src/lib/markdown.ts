@@ -4,7 +4,8 @@ import matter from 'gray-matter';
 import { remark } from 'remark';
 import html from 'remark-html';
 import gfm from 'remark-gfm';
-import { processObsidianLinks } from './linkProcessor';
+import { processObsidianLinks, LinkOptions } from './linkProcessor';
+import { CONTENT_ROOT } from './content/paths';
 import { renderLicenseSentinels } from './licenses';
 
 
@@ -67,9 +68,9 @@ function injectHeadingIds(htmlStr: string): string {
   });
 }
 
-export async function renderMarkdown(rawMarkdown: string): Promise<RenderResult> {
+export async function renderMarkdown(rawMarkdown: string, opts: LinkOptions = {}): Promise<RenderResult> {
   const toc = extractToc(rawMarkdown);
-  const linked = processObsidianLinks(rawMarkdown);
+  const linked = processObsidianLinks(rawMarkdown, opts);
   // GFM: tables, strikethrough, task lists and autolinked URLs, as on GitHub,
   // where the same files are also read.
   const processed = await remark().use(gfm).use(html).process(linked);
@@ -98,6 +99,8 @@ export async function readAndRender(filepath: string): Promise<ParsedDoc> {
   const raw = fs.readFileSync(filepath, 'utf8');
   const { data, content } = matter(raw);
   const { bodyTitle, stripped } = extractAndStripBodyTitle(content);
-  const rendered = await renderMarkdown(stripped);
+  // Library items link publishers to their library page (see LinkOptions).
+  const libraryRoot = path.join(CONTENT_ROOT, 'resources', 'library') + path.sep;
+  const rendered = await renderMarkdown(stripped, { publishersInLibrary: filepath.startsWith(libraryRoot) });
   return { frontmatter: data, body: stripped, rendered, bodyTitle };
 }

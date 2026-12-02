@@ -24,7 +24,6 @@ const groups: NavGroup[] = [
       { label: 'Observations', href: '/observations' },
       { label: 'Hypotheses', href: '/hypotheses' },
       { label: 'Library', href: '/library' },
-      { label: 'Library - publishers', href: '/library/publishers' },
       { label: 'Library - publications', href: '/library/publications' },
       { label: 'Glossary', href: '/glossary' },
       { label: 'People', href: '/people' },
@@ -40,7 +39,9 @@ const groups: NavGroup[] = [
       { label: 'Docs root', href: '/docs' },
       { label: 'Conventions', href: '/docs/conventions' },
       { label: 'Schemas', href: '/docs/schemas' },
-      { label: 'Contributing (docs)', href: '/docs/contributing' },
+      { label: 'Contribute (docs)', href: '/docs/contributing' },
+      { label: 'Guides (docs)', href: '/docs/guides' },
+      { label: 'Licensing (docs)', href: '/docs/licensing' },
     ],
   },
   {

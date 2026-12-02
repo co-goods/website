@@ -5,6 +5,7 @@ interface LinkEntry {
   url: string;
   title: string;
   active: boolean;
+  stub?: boolean;
 }
 
 function LinkList({ entries }: { entries: LinkEntry[] }) {
@@ -24,6 +25,7 @@ function LinkList({ entries }: { entries: LinkEntry[] }) {
             }
           >
             {e.title}
+            {e.stub && <span className="ml-1.5 text-xs text-gray-400">stub</span>}
           </Link>
         </li>
       ))}
@@ -42,6 +44,7 @@ function GroupBlock({ group, currentUrl }: { group: DocGroup; currentUrl: string
       url: it.url,
       title: it.title,
       active: it.url === currentUrl,
+      stub: it.stage === 'stub',
     })),
     ...group.subgroups.map(sub => ({
       url: sub.url,

@@ -35,7 +35,6 @@ export const enabledCollections = {
   // Per-entity library collections (under /resources/library/)
   books: false,
   papers: false,
-  publishers: false,
   publications: false,
   standards: false,
   articles: false,
@@ -43,6 +42,8 @@ export const enabledCollections = {
   conventions: false,
   schemas: false,
   contributing: false,
+  guides: false,
+  licensing: false,
   // URL groupings - reachable when devMode or when any child is enabled.
   thinking: false,
   resources: false,

@@ -17,7 +17,7 @@ interface CollectionIndexLayoutProps {
 const GROUP_ORDER = [
   'Glossary',
   'Wiki', 'Essay', 'Insight', 'Observation', 'Hypothesis', 'Report',
-  'Book', 'Paper', 'Article', 'Standard', 'Publisher', 'Publication',
+  'Book', 'Paper', 'Article', 'Standard', 'Publication',
   'Person', 'Organization', 'Blog post',
 ];
 

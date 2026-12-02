@@ -101,7 +101,7 @@ export function CollectionRefList({
   slugs,
 }: {
   label: string;
-  // Accepts `'library'` as a virtual lookup across books/papers/publishers/publications.
+  // Accepts `'library'` as a virtual lookup across books/papers/articles/standards/publications.
   collection: CollectionName | 'library';
   slugs?: unknown;
 }) {

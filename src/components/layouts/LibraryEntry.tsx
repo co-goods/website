@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import LicenseBadge from '@/components/LicenseBadge';
-import { resolveRef } from '@/lib/content/refs';
+import { resolvePublisherRef } from '@/lib/content/refs';
 import type { OverlaySlots } from '@/lib/overlays';
 import {
   DraftBanner,
@@ -37,6 +37,7 @@ const KNOWN_TYPES: Record<string, string> = {
   post: 'Post',
   video: 'Video',
   course: 'Course',
+  publication: 'Publication',
 };
 
 type BadgeTone = 'cited' | 'featured' | 'peer';
@@ -67,6 +68,7 @@ function MetaRow({ label, children }: { label: string; children: React.ReactNode
 export default function LibraryEntry({ segments, frontmatter, html, toc, overlay, editUrl, discord, relevanceHtml, keyPointsHtml }: LibraryEntryProps) {
   const title =
     (typeof frontmatter.title === 'string' && frontmatter.title) ||
+    (typeof frontmatter.name === 'string' && frontmatter.name) ||
     segments[segments.length - 1] ||
     'Library entry';
 
@@ -79,8 +81,9 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
   const typeLabel = KNOWN_TYPES[type] || type;
 
   const publisher = typeof frontmatter.publisher === 'string' ? frontmatter.publisher : null;
-  // Resolve the publisher slug to its name + URL (it was rendering as the raw slug).
-  const publisherRef = publisher ? resolveRef('publishers', publisher) : null;
+  // Resolve the publisher slug to its name + URL: an organisation, else a person,
+  // else a legacy library publisher record.
+  const publisherRef = publisher ? resolvePublisherRef(publisher) : null;
   const year = frontmatter.year != null ? String(frontmatter.year) : null;
   const isbn = typeof frontmatter.isbn === 'string' ? frontmatter.isbn : null;
   const url = typeof frontmatter.url === 'string' ? frontmatter.url : null;
