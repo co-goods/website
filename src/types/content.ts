@@ -58,7 +58,7 @@ export interface Source extends BaseContent {
 export interface Author extends BaseContent {
   type: 'author';
   name: string;
-  affiliation?: string;
+  roles?: string[];
   email?: string;
   website?: string;
   orcid?: string;

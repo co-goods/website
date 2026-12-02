@@ -1,22 +1,25 @@
 #!/usr/bin/env node
 /**
- * Build-time content integrity check.
+ * Build-time content check. Runs as `prebuild`, so `next build` runs it first.
  *
- * Fails the build when the glossary-anchor model is violated:
- *   - a record's `tags:`  entry has no glossary entry flagged `tag: true`
- *   - a record's `topics:` entry has no glossary entry flagged `topic: true`
- *   - a glossary `related_terms` / `not_to_be_confused_with` slug has no glossary entry
- *   - a bare wikilink `[[slug]]` names no glossary concept (slug or alias)
+ * Fails the build only on broken structure:
+ *   - a file whose frontmatter does not parse as YAML (the file is named)
+ *   - `authors:` / `added-by:` slug with no people/ entry
+ *   - `publisher:` slug with no organisation or person entry
+ *   - `publication:` slug with no library publication entry
+ *   - `sources_by_author:` slug with no library work
  *
- * and when the qualified-reference graph dangles (create-on-use integrity):
- *   - `authors:` / `added-by:` slug has no people/ entry
- *   - `publisher:` slug has no organisation or person entry
- *   - `publication:` slug has no library publication entry
- *   - `sources_by_author:` / `key_publications:` slug has no library work
+ * Everything else is a warning, printed as one list the editors read at each
+ * release:
+ *   1. links to records that do not exist, by target, with how many records
+ *      link to each (these render as "wanted" pages on the site)
+ *   2. `tags:` / `topics:` entries that are not a glossary entry flagged
+ *      `tag: true` / `topic: true`
+ *   3. glossary entries flagged `tag: true` / `topic: true` that no record uses
+ *   4. links to archived records
+ *   5. wiki articles with no glossary entry on the same slug
  *
  * Reads the same CONTENT_ROOT the app uses (honours CONTENT_DIR for local runs).
- * Wired as `prebuild`, so `next build` runs it first. (Qualified wikilinks in
- * bodies are the separate broken-link checker - out of scope here.)
  */
 import fs from 'fs';
 import path from 'path';
@@ -29,14 +32,13 @@ const CONTENT_ROOT = process.env.CONTENT_DIR
 const errors = [];
 const rel = f => path.relative(CONTENT_ROOT, f);
 
-// ---- walk helpers ----
+// ---- reading ----
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const name of fs.readdirSync(dir)) {
     const full = path.join(dir, name);
-    const st = fs.statSync(full);
-    if (st.isDirectory()) {
-      if (name === '_archive') continue;
+    if (fs.statSync(full).isDirectory()) {
+      if (name === '_archive' || name.startsWith('_') || name.startsWith('.')) continue;
       walk(full, out);
     } else if (name.endsWith('.md') && !name.startsWith('template-') && name !== 'INDEX.md') {
       out.push(full);
@@ -45,49 +47,45 @@ function walk(dir, out = []) {
   return out;
 }
 
-// ---- glossary index ----
-const tagOk = new Set();      // slugs flagged tag: true
-const topicOk = new Set();    // slugs flagged topic: true
-const conceptSlugs = new Set(); // every concept slug + alias
-const GLOSSARY_DIR = path.join(CONTENT_ROOT, 'resources/glossary');
-const aliasKey = a => a.trim().toLowerCase().replace(/\s+/g, '-');
+// Every file is parsed once. A file that does not parse is an error that names
+// the file, and is left out of the checks below.
+const parsed = new Map();
+for (const file of walk(CONTENT_ROOT)) {
+  if (rel(file).startsWith('templates')) continue;
+  try {
+    const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+    parsed.set(file, { data, content });
+  } catch (e) {
+    const reason = String(e && e.reason ? e.reason : e && e.message ? e.message : e).split('\n')[0];
+    const line = e && e.mark && typeof e.mark.line === 'number' ? ` (frontmatter line ${e.mark.line + 1})` : '';
+    errors.push(`${rel(file)}: frontmatter does not parse as YAML${line}: ${reason}`);
+  }
+}
+const under = dir => [...parsed.keys()].filter(f => rel(f).startsWith(dir + '/'));
+const slugOf = (file, data) => String(data.slug || path.basename(file, '.md'));
+const statusOf = data => (data.status === 'unpublished' || data.status === 'archived' ? data.status : 'published');
 
-for (const file of walk(GLOSSARY_DIR)) {
-  const { data } = matter(fs.readFileSync(file, 'utf8'));
-  const slug = String(data.slug || path.basename(file, '.md'));
+// ---- glossary index ----
+const tagOk = new Set();
+const topicOk = new Set();
+const conceptSlugs = new Set();      // every concept slug + alias
+const glossarySlugs = new Set();     // slugs only
+const archivedConcepts = new Set();
+const aliasKey = a => a.trim().toLowerCase().replace(/\s+/g, '-');
+for (const file of under('resources/glossary')) {
+  const { data } = parsed.get(file);
+  const slug = slugOf(file, data);
   conceptSlugs.add(slug);
+  glossarySlugs.add(slug);
   if (data.tag === true) tagOk.add(slug);
   if (data.topic === true) topicOk.add(slug);
+  if (statusOf(data) === 'archived') archivedConcepts.add(slug);
   for (const a of Array.isArray(data.aliases) ? data.aliases : []) conceptSlugs.add(aliasKey(String(a)));
 }
 
-// ---- glossary related_terms + not_to_be_confused_with must resolve ----
-for (const file of walk(GLOSSARY_DIR)) {
-  const { data } = matter(fs.readFileSync(file, 'utf8'));
-  const terms = data?.relationships?.related_terms;
-  for (const t of Array.isArray(terms) ? terms : []) {
-    if (!conceptSlugs.has(String(t))) {
-      errors.push(`${rel(file)}: related_term '${t}' has no glossary entry`);
-    }
-  }
-  for (const t of Array.isArray(data.not_to_be_confused_with) ? data.not_to_be_confused_with : []) {
-    if (typeof t === 'string' && t.trim() && !conceptSlugs.has(t.trim())) {
-      errors.push(`${rel(file)}: not_to_be_confused_with '${t}' has no glossary entry`);
-    }
-  }
-}
-
-// ---- entity indexes (for the qualified-reference graph) ----
-function slugsIn(relDir) {
-  const set = new Set();
-  for (const file of walk(path.join(CONTENT_ROOT, relDir))) {
-    const { data } = matter(fs.readFileSync(file, 'utf8'));
-    set.add(String(data.slug || path.basename(file, '.md')));
-  }
-  return set;
-}
+// ---- entity indexes ----
+const slugsIn = dir => new Set(under(dir).map(f => slugOf(f, parsed.get(f).data)));
 const peopleSlugs = slugsIn('people');
-// A publisher is an organisation or a person.
 const publisherSlugs = new Set([...slugsIn('organizations'), ...peopleSlugs]);
 const publicationSlugs = slugsIn('resources/library/publications');
 const libraryWorkSlugs = new Set([
@@ -97,25 +95,10 @@ const libraryWorkSlugs = new Set([
   ...slugsIn('resources/library/standards'),
 ]);
 
-// ---- records: tags/topics must resolve to flagged entries ----
-const SKIP_DIRS = ['resources/glossary', 'docs', 'templates'];
-const allMd = walk(CONTENT_ROOT).filter(f => !SKIP_DIRS.some(d => rel(f).startsWith(d)));
-
-for (const file of allMd) {
-  const { data } = matter(fs.readFileSync(file, 'utf8'));
-  for (const t of Array.isArray(data.tags) ? data.tags : []) {
-    if (typeof t === 'string' && !tagOk.has(t)) {
-      errors.push(`${rel(file)}: tags: '${t}' is not a glossary entry flagged tag: true`);
-    }
-  }
-  for (const t of Array.isArray(data.topics) ? data.topics : []) {
-    if (typeof t === 'string' && !topicOk.has(t)) {
-      errors.push(`${rel(file)}: topics: '${t}' is not a glossary entry flagged topic: true`);
-    }
-  }
-  // qualified-reference graph - list-valued fields
-  // (key_publications is not validated - its semantics are unsettled; the
-  // example person uses free-text titles, not slugs.)
+// ---- structure: references that must resolve (errors) ----
+const records = [...parsed.keys()].filter(f => !rel(f).startsWith('resources/glossary') && !rel(f).startsWith('docs'));
+for (const file of records) {
+  const { data } = parsed.get(file);
   for (const [field, set, label] of [
     ['authors', peopleSlugs, 'person'],
     ['sources_by_author', libraryWorkSlugs, 'library work'],
@@ -126,7 +109,6 @@ for (const file of allMd) {
       }
     }
   }
-  // qualified-reference graph - single-valued fields (empty string = unspecified, skipped)
   for (const [field, set, label] of [
     ['added-by', peopleSlugs, 'person'],
     ['publisher', publisherSlugs, 'organisation or person'],
@@ -139,26 +121,112 @@ for (const file of allMd) {
   }
 }
 
-// ---- bare wikilinks in bodies must name a concept ----
+// ---- warnings ----
+const missingTargets = new Map();   // target → Set of linking files
+const addMissing = (target, file) => {
+  if (!missingTargets.has(target)) missingTargets.set(target, new Set());
+  missingTargets.get(target).add(rel(file));
+};
+const archivedLinks = [];
+const badTags = [];
+const usedTags = new Set();
+const usedTopics = new Set();
+
+// Does a qualified wikilink path name an existing file? Folder = URL, with
+// two exceptions: glossary letter-folders, and works (a file or a folder per
+// version).
+const archivedFiles = new Set([...parsed].filter(([, v]) => statusOf(v.data) === 'archived').map(([f]) => rel(f)));
+function qualifiedTarget(target) {
+  const t = target.replace(/#.*$/, '').replace(/\/$/, '');
+  const parts = t.split('/');
+  if (parts[0] === 'topics' || parts[0] === 'tags') return { exists: true };
+  if (parts[0] === 'resources' && parts[1] === 'glossary' && parts.length === 3) {
+    return { exists: conceptSlugs.has(parts[2]), archived: archivedConcepts.has(parts[2]) };
+  }
+  if (parts[0] === 'resources' && parts[1] === 'works' && parts.length >= 3) {
+    const flat = path.join(CONTENT_ROOT, 'resources/works', `${parts[2]}.md`);
+    const dir = path.join(CONTENT_ROOT, 'resources/works', parts[2]);
+    return { exists: fs.existsSync(flat) || fs.existsSync(dir), archived: archivedFiles.has(`resources/works/${parts[2]}.md`) };
+  }
+  const file = `${t}.md`;
+  if (fs.existsSync(path.join(CONTENT_ROOT, file))) return { exists: true, archived: archivedFiles.has(file) };
+  // A folder with an index or README counts (e.g. docs groups).
+  if (fs.existsSync(path.join(CONTENT_ROOT, t)) && fs.statSync(path.join(CONTENT_ROOT, t)).isDirectory()) return { exists: true };
+  return { exists: false };
+}
+
 const codeFence = /```[\s\S]*?```|`[^`\n]*`/g;
 const wikilink = /\[\[([^\]]+)\]\]/g;
-for (const file of walk(CONTENT_ROOT)) {
-  if (rel(file).startsWith('templates')) continue;
-  const body = fs.readFileSync(file, 'utf8').replace(/^---[\s\S]*?\n---/, '').replace(codeFence, '');
+for (const [file, { data, content }] of parsed) {
+  // 1 + 4: links in bodies
+  const body = content.replace(codeFence, '');
   let m;
   while ((m = wikilink.exec(body))) {
-    let target = m[1].split('|')[0].trim();
-    if (target.startsWith('license:') || target.includes('/')) continue; // license chip / qualified
-    if (!conceptSlugs.has(target)) {
-      errors.push(`${rel(file)}: bare wikilink [[${target}]] names no glossary concept`);
+    const target = m[1].split('|')[0].trim();
+    if (target.startsWith('license:')) continue;
+    if (target.includes('/')) {
+      const r = qualifiedTarget(target);
+      if (!r.exists) addMissing(target, file);
+      else if (r.archived) archivedLinks.push(`${rel(file)} → ${target}`);
+    } else if (!conceptSlugs.has(target) && !conceptSlugs.has(aliasKey(target))) {
+      addMissing(`resources/glossary/${target}`, file);
+    } else if (archivedConcepts.has(target)) {
+      archivedLinks.push(`${rel(file)} → [[${target}]]`);
     }
   }
+  // 1: glossary relationships that name a missing concept
+  for (const t of Array.isArray(data?.relationships?.related_terms) ? data.relationships.related_terms : []) {
+    if (!conceptSlugs.has(String(t))) addMissing(`resources/glossary/${t}`, file);
+  }
+  for (const t of Array.isArray(data.not_to_be_confused_with) ? data.not_to_be_confused_with : []) {
+    if (typeof t === 'string' && t.trim() && !conceptSlugs.has(t.trim())) addMissing(`resources/glossary/${t.trim()}`, file);
+  }
+  // 2 + 3: tags and topics
+  if (rel(file).startsWith('docs')) continue;
+  for (const t of Array.isArray(data.tags) ? data.tags : []) {
+    if (typeof t !== 'string') continue;
+    usedTags.add(t);
+    if (!tagOk.has(t)) badTags.push(`${rel(file)}: tags: '${t}' is ${glossarySlugs.has(t) ? 'a glossary entry not flagged tag: true' : 'not a glossary entry'}`);
+  }
+  for (const t of Array.isArray(data.topics) ? data.topics : []) {
+    if (typeof t !== 'string') continue;
+    usedTopics.add(t);
+    if (!topicOk.has(t)) badTags.push(`${rel(file)}: topics: '${t}' is ${glossarySlugs.has(t) ? 'a glossary entry not flagged topic: true' : 'not a glossary entry'}`);
+  }
+}
+const unusedFlags = [
+  ...[...tagOk].filter(t => !usedTags.has(t)).map(t => `${t} (tag)`),
+  ...[...topicOk].filter(t => !usedTopics.has(t)).map(t => `${t} (topic)`),
+].sort();
+
+// 5: wiki articles need a glossary entry first
+const wikiWithoutGlossary = [...slugsIn('resources/wiki')].filter(s => !glossarySlugs.has(s)).sort();
+
+// ---- report ----
+const sections = [
+  ['Links to records that do not exist (they show as "wanted" pages)',
+    [...missingTargets].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
+      .map(([t, files]) => `${t}  (${files.size}: ${[...files].sort().join(', ')})`)],
+  ['Tags and topics that are not flagged glossary entries', badTags.sort()],
+  ['Glossary entries flagged as tag or topic that no record uses', unusedFlags],
+  ['Links to archived records', archivedLinks.sort()],
+  ['Wiki articles with no glossary entry on the same slug', wikiWithoutGlossary],
+];
+const warningCount = sections.reduce((n, [, items]) => n + items.length, 0);
+if (warningCount) {
+  console.warn(`\n⚠ Content warnings (${warningCount}), for the editors:`);
+  for (const [heading, items] of sections) {
+    if (!items.length) continue;
+    console.warn(`\n  ${heading} (${items.length}):`);
+    for (const i of items) console.warn('    - ' + i);
+  }
+  console.warn('');
 }
 
 if (errors.length) {
-  console.error(`\n✖ Content integrity check failed (${errors.length}):\n`);
+  console.error(`\n✖ Content check failed (${errors.length}):\n`);
   for (const e of errors.sort()) console.error('  - ' + e);
-  console.error('\nFix the references above, or add/flag the missing glossary entries.\n');
+  console.error('\nFix the files above: broken frontmatter or a reference to a record that must exist.\n');
   process.exit(1);
 }
-console.log(`✓ Content integrity check passed (${conceptSlugs.size} concepts, ${allMd.length} records).`);
+console.log(`✓ Content check passed (${conceptSlugs.size} concepts, ${parsed.size} files${warningCount ? `, ${warningCount} warnings` : ''}).`);

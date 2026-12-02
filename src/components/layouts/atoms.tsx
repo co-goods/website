@@ -1,14 +1,25 @@
 import Link from 'next/link';
 import { resolveRef, resolveQualifiedRef, ResolvedRef } from '@/lib/content/refs';
 import { CollectionName } from '@/lib/content/collections';
+import { allTags } from '@/lib/content/glossary';
 import LicenseBadge from '@/components/LicenseBadge';
 
 // ---------- DraftBanner ----------
 
 // Render a maturity indicator for early-stage content. The stage ladder is
-// stub → draft → published (published shows nothing). URLs stay stable across
-// stage transitions; the banner is the only presentation difference.
-export function DraftBanner({ stage }: { stage?: unknown }) {
+// stub → draft → entry (entry shows nothing; the older `published` reads as
+// entry). URLs stay stable across stage transitions; the banner is the only
+// presentation difference. An archived record shows the archived banner instead.
+export function DraftBanner({ stage, status }: { stage?: unknown; status?: unknown }) {
+  if (status === 'archived') {
+    return (
+      <div className="mb-6 rounded border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-700">
+        <span className="font-semibold">Archived</span>
+        <span className="mx-1">·</span>
+        <span>This record is no longer maintained. It is kept so that links to it keep working.</span>
+      </div>
+    );
+  }
   if (stage === 'stub') {
     return (
       <div className="mb-6 rounded border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700">
@@ -47,10 +58,20 @@ export function ExampleBanner({ example }: { example?: unknown }) {
 
 export function TagList({ tags }: { tags?: unknown }) {
   if (!Array.isArray(tags) || tags.length === 0) return null;
+  const knownTags = new Set(allTags().map(e => e.slug));
   return (
     <ul className="not-prose flex flex-wrap gap-2 my-3" data-hovercard>
       {tags.map((t) => {
         const slug = String(t);
+        // Only a glossary entry flagged as a tag has a tag page; anything else
+        // shows as plain text (and is on the build's warnings list).
+        if (!knownTags.has(slug)) {
+          return (
+            <li key={slug}>
+              <span className="inline-block rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-500">{slug}</span>
+            </li>
+          );
+        }
         return (
           <li key={slug}>
             <Link

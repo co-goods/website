@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { collections, CollectionConfig } from './collections';
+import { isListed } from './visibility';
 
 // Docs navigation tree, derived from the collection registry (not the folder
 // layout). The docs area is every collection whose URL sits under /docs:
@@ -41,7 +42,7 @@ function titleCase(leaf: string): string {
     .join(' ');
 }
 
-function readMeta(filepath: string): { title: string; description?: string; order: number; stage?: string } {
+function readMeta(filepath: string): { title: string; description?: string; order: number; stage?: string; listed: boolean } {
   const { data, content } = matter(fs.readFileSync(filepath, 'utf8'));
   const title =
     (typeof data.title === 'string' && data.title.trim()) ||
@@ -53,7 +54,7 @@ function readMeta(filepath: string): { title: string; description?: string; orde
       : undefined;
   const order = typeof data.order === 'number' ? data.order : 9999;
   const stage = typeof data.stage === 'string' ? data.stage : undefined;
-  return { title, description, order, stage };
+  return { title, description, order, stage, listed: isListed(data) };
 }
 
 function readItems(cfg: CollectionConfig): DocItem[] {
@@ -62,11 +63,11 @@ function readItems(cfg: CollectionConfig): DocItem[] {
   return fs
     .readdirSync(dir)
     .filter(f => f.endsWith('.md') && !f.startsWith('template-') && !f.startsWith('_') && f !== 'INDEX.md')
-    .map(f => {
-      const filepath = path.join(dir, f);
-      const slug = f.replace(/\.md$/, '');
-      const { title, description, order, stage } = readMeta(filepath);
-      return { url: `${cfg.urlPrefix}/${slug}`, filepath, title, description, order, stage };
+    .map(f => ({ f, filepath: path.join(dir, f), meta: readMeta(path.join(dir, f)) }))
+    .filter(({ meta }) => meta.listed)
+    .map(({ f, filepath, meta }) => {
+      const { title, description, order, stage } = meta;
+      return { url: `${cfg.urlPrefix}/${f.replace(/\.md$/, '')}`, filepath, title, description, order, stage };
     })
     .sort((a, b) => a.order - b.order);
 }

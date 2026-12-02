@@ -1,5 +1,6 @@
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
+import { reportsTesting } from '@/lib/content/works';
 import type { OverlaySlots } from '@/lib/overlays';
 import {
   CollectionRefList,
@@ -45,6 +46,9 @@ export default function HypothesisDetail({ segments, frontmatter, html, toc, ove
     segments[segments.length - 1] ||
     'Hypothesis';
 
+  // Reports whose `hypotheses:` list names this one.
+  const testedIn = reportsTesting(segments[segments.length - 1] ?? '').map(w => w.slug);
+
   const validation = typeof frontmatter['validation-status'] === 'string'
     ? (frontmatter['validation-status'] as string)
     : null;
@@ -67,10 +71,12 @@ export default function HypothesisDetail({ segments, frontmatter, html, toc, ove
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
           <ExampleBanner example={frontmatter.example} />
-          <DraftBanner stage={frontmatter.stage} />
+          <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           <Summary summary={frontmatter.summary} />
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
+
+          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
           <div className="mt-2 space-y-1">
             <CollectionRefList
@@ -83,6 +89,9 @@ export default function HypothesisDetail({ segments, frontmatter, html, toc, ove
               collection="hypotheses"
               slugs={frontmatter.related_hypotheses}
             />
+            {testedIn.length > 0 && (
+              <CollectionRefList label="Tested in" collection="works" slugs={testedIn} />
+            )}
           </div>
 
           <TagList tags={frontmatter.tags} />

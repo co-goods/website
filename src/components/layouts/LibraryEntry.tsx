@@ -114,7 +114,7 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
           <ExampleBanner example={frontmatter.example} />
-          <DraftBanner stage={frontmatter.stage} />
+          <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
 
           <div className="not-prose flex flex-wrap gap-2 mb-4">
             {isCited && <Badge tone="cited">Cited</Badge>}
@@ -124,6 +124,8 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
           </div>
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
+
+          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
           <dl className="not-prose mt-6 mb-6 border-t border-gray-100">
             {publisherRef && (

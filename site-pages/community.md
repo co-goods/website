@@ -51,10 +51,10 @@ cards:
     body: "Expand the practical layer - the wiki, glossary, and library."
     href: "/community/contributing#resources"
     cta: How to contribute
-  - id: thinking
-    title: Thinking
-    body: "Shape our point of view - essays and the manifesto."
-    href: "/community/contributing#thinking"
+  - id: journal
+    title: Journal
+    body: "Shape our point of view - essays, posts and notes."
+    href: "/community/contributing#journal"
     cta: How to contribute
   - id: tech
     title: Tech

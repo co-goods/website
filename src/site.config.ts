@@ -19,17 +19,16 @@ const devMode =
 // every collection is reachable regardless of these toggles.
 export const enabledCollections = {
   // Top-level collections
+  journal: false,
+  works: false,
   wiki: false,
-  essays: false,
   insights: false,
   observations: false,
   hypotheses: false,
   glossary: false,
-  blog: false,
   people: false,
   organizations: false,
   tags: false,
-  reports: false,
   topics: false,
   pages: true,
   // Per-entity library collections (under /resources/library/)
@@ -45,7 +44,6 @@ export const enabledCollections = {
   guides: false,
   licensing: false,
   // URL groupings - reachable when devMode or when any child is enabled.
-  thinking: false,
   resources: false,
   research: false,
   docs: false,
@@ -62,7 +60,7 @@ export const enabledPages = {
 // Everything else is noindex,nofollow.
 export const indexablePaths = new Set<string>([
   '/',
-  '/thinking/manifesto',
+  '/resources/works/manifesto',
   '/about',
   // Add to this set only when a page is ready for public discovery.
 ]);
@@ -86,16 +84,29 @@ export function isIndexable(path: string): boolean {
 // local + unset builds working. Convention: NEXT_PUBLIC_<PLATFORM>_<PURPOSE>.
 // These are inlined at build (client-readable) - public URLs only, no secrets.
 export const links = {
+  // One key per Discord channel the site links to. The defaults are the live
+  // server's channels (the server tree's ids.json, `website_keys`); an env var
+  // (NEXT_PUBLIC_DISCORD_<KEY>) overrides one, and an empty value falls back to
+  // the invite in resolveDiscord. The policy lives in the content repo's
+  // docs/conventions/discord.md.
   discord: {
-    invite:    process.env.NEXT_PUBLIC_DISCORD_INVITE    ?? 'https://discord.gg/yDTZF8Umet',
-    research:  process.env.NEXT_PUBLIC_DISCORD_RESEARCH   ?? 'https://discord.com/channels/1241649853658824776/1510981288381911101',
-    calls:     process.env.NEXT_PUBLIC_DISCORD_CALLS      ?? 'https://discord.com/channels/1241649853658824776/1511030216833634416',
-    thinking:  process.env.NEXT_PUBLIC_DISCORD_THINKING   ?? 'https://discord.com/channels/1241649853658824776/1510977349728866375',
-    resources: process.env.NEXT_PUBLIC_DISCORD_RESOURCES  ?? 'https://discord.com/channels/1241649853658824776/1510979331546026054',
-    // Tech channel (website, apps, tools, tech in general).
-    tech:      process.env.NEXT_PUBLIC_DISCORD_TECH       ?? 'https://discord.com/channels/1241649853658824776/1511072225082736640',
-    // Help-wanted forum - concrete tasks to pick up.
-    helpWanted: process.env.NEXT_PUBLIC_DISCORD_HELP_WANTED ?? 'https://discord.com/channels/1241649853658824776/1511094479745188054',
+    invite:     process.env.NEXT_PUBLIC_DISCORD_INVITE      ?? 'https://discord.com/invite/yDTZF8Umet',
+    research:   process.env.NEXT_PUBLIC_DISCORD_RESEARCH    ?? 'https://discord.com/channels/1241649853658824776/1562406912484704269',
+    journal:    process.env.NEXT_PUBLIC_DISCORD_JOURNAL     ?? 'https://discord.com/channels/1241649853658824776/1562406918897537055',
+    works:      process.env.NEXT_PUBLIC_DISCORD_WORKS       ?? 'https://discord.com/channels/1241649853658824776/1562406924975214642',
+    glossary:   process.env.NEXT_PUBLIC_DISCORD_GLOSSARY    ?? 'https://discord.com/channels/1241649853658824776/1562406931426054206',
+    library:    process.env.NEXT_PUBLIC_DISCORD_LIBRARY     ?? 'https://discord.com/channels/1241649853658824776/1562406937428238358',
+    wiki:       process.env.NEXT_PUBLIC_DISCORD_WIKI        ?? 'https://discord.com/channels/1241649853658824776/1562406945108000798',
+    docs:       process.env.NEXT_PUBLIC_DISCORD_DOCS        ?? 'https://discord.com/channels/1241649853658824776/1562406957179084816',
+    tools:      process.env.NEXT_PUBLIC_DISCORD_TOOLS       ?? 'https://discord.com/channels/1241649853658824776/1562406951441399840',
+    website:    process.env.NEXT_PUBLIC_DISCORD_WEBSITE     ?? 'https://discord.com/channels/1241649853658824776/1562406963768336466',
+    github:     process.env.NEXT_PUBLIC_DISCORD_GITHUB      ?? 'https://discord.com/channels/1241649853658824776/1562406970495991828',
+    discord:    process.env.NEXT_PUBLIC_DISCORD_DISCORD     ?? 'https://discord.com/channels/1241649853658824776/1562406977441890364',
+    social:     process.env.NEXT_PUBLIC_DISCORD_SOCIAL      ?? 'https://discord.com/channels/1241649853658824776/1562406984022622230',
+    events:     process.env.NEXT_PUBLIC_DISCORD_EVENTS      ?? 'https://discord.com/channels/1241649853658824776/1562406881228619836',
+    helpWanted: process.env.NEXT_PUBLIC_DISCORD_HELP_WANTED ?? 'https://discord.com/channels/1241649853658824776/1562406898873929882',
+    support:    process.env.NEXT_PUBLIC_DISCORD_SUPPORT     ?? 'https://discord.com/channels/1241649853658824776/1562406893304021123',
+    general:    process.env.NEXT_PUBLIC_DISCORD_GENERAL     ?? 'https://discord.com/channels/1241649853658824776/1241649853658824779',
   } as Record<string, string>,
   github: {
     org: process.env.NEXT_PUBLIC_GITHUB_ORG ?? 'https://github.com/co-goods',
@@ -119,17 +130,28 @@ export function resolveGithub(value?: string): string {
   return links.github.org;
 }
 
-// Per-area Discord fallback: a page's URL area (first path segment) picks a
-// channel when the item declares no discord: of its own. Areas outside this
-// map (docs, blog, people, …) fall through to the general invite.
+// Per-area Discord fallback: when a record or page declares no discord: of its
+// own, its URL area picks a channel. The longest matching path prefix wins, so
+// /resources/glossary/x → glossary while /resources → invite.
 const DISCORD_BY_AREA: Record<string, string> = {
-  thinking: 'thinking',
-  resources: 'resources',
-  research: 'research',
+  'research': 'research',
+  'journal': 'journal',
+  'resources/works': 'works',
+  'resources/glossary': 'glossary',
+  'resources/library': 'library',
+  'resources/wiki': 'wiki',
+  'docs': 'docs',
+  'community': 'general',
+  'community/events': 'events',
+  'community/discord': 'invite',
 };
 
-export function discordKeyForArea(area?: string): string | undefined {
-  return area ? DISCORD_BY_AREA[area] : undefined;
+export function discordKeyForArea(slug: string[]): string {
+  for (let n = slug.length; n > 0; n--) {
+    const key = DISCORD_BY_AREA[slug.slice(0, n).join('/')];
+    if (key) return key;
+  }
+  return 'invite';
 }
 
 // One-line positioning statement. Canonical copy lives here; the footer reads

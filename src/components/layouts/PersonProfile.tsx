@@ -1,8 +1,9 @@
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import type { OverlaySlots } from '@/lib/overlays';
-import { CollectionRefList, ExampleBanner, RelevanceSection, TagList } from './atoms';
+import { CollectionRefList, DraftBanner, ExampleBanner, RelevanceSection, TagList } from './atoms';
 import { siteConfig } from '@/site.config';
+import { rolesOf, ROLE_LABELS } from '@/lib/content/roles';
 
 interface PersonProfileProps {
   segments: string[];
@@ -15,27 +16,16 @@ interface PersonProfileProps {
   relevanceHtml?: string;
 }
 
-type Affiliation = 'co-goods-team' | 'depalma-pilot' | 'external-author' | 'unclaimed';
-
-const AFFILIATION_LABELS: Record<Affiliation, string> = {
-  'co-goods-team': 'Co-Goods Team',
-  'depalma-pilot': 'DePalma Pilot',
-  'external-author': 'External',
-  'unclaimed': 'Unclaimed',
+const ROLE_STYLES: Record<string, string> = {
+  'team-member': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  author: 'bg-gray-100 text-gray-700 border-gray-300',
 };
 
-const AFFILIATION_STYLES: Record<Affiliation, string> = {
-  'co-goods-team': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  'depalma-pilot': 'bg-violet-50 text-violet-700 border-violet-200',
-  'external-author': 'bg-gray-100 text-gray-700 border-gray-300',
-  'unclaimed': 'bg-gray-50 text-gray-500 border-gray-200',
-};
-
-function AffiliationBadge({ value }: { value: string }) {
-  const key = (value in AFFILIATION_LABELS ? value : 'unclaimed') as Affiliation;
+function RoleBadge({ role }: { role: string }) {
+  const label = ROLE_LABELS[role] ?? role.charAt(0).toUpperCase() + role.slice(1).replace(/-/g, ' ');
   return (
-    <span className={`not-prose inline-block rounded border px-2 py-0.5 text-xs font-medium ${AFFILIATION_STYLES[key]}`}>
-      {AFFILIATION_LABELS[key]}
+    <span className={`not-prose inline-block rounded border px-2 py-0.5 text-xs font-medium ${ROLE_STYLES[role] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+      {label}
     </span>
   );
 }
@@ -81,7 +71,7 @@ export default function PersonProfile({ segments, frontmatter, html, toc, overla
     segments[segments.length - 1] ||
     'Person';
 
-  const affiliation = typeof frontmatter.affiliation === 'string' ? frontmatter.affiliation : null;
+  const roles = rolesOf(frontmatter);
   const institution = typeof frontmatter.institution === 'string' ? frontmatter.institution : null;
   const bio = typeof frontmatter.bio === 'string' ? frontmatter.bio : null;
   const expertise = Array.isArray(frontmatter.expertise) ? frontmatter.expertise : [];
@@ -94,12 +84,12 @@ export default function PersonProfile({ segments, frontmatter, html, toc, overla
         <>
           <div className="not-prose mb-3 flex flex-wrap items-center gap-x-3 text-xs uppercase tracking-wide text-gray-500">
             <span>Person</span>
-            {affiliation && (
-              <>
+            {roles.map(r => (
+              <span key={r} className="flex items-center gap-x-3">
                 <span>·</span>
-                <AffiliationBadge value={affiliation} />
-              </>
-            )}
+                <RoleBadge role={r} />
+              </span>
+            ))}
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-1">{name as string}</h1>
           {institution && (
@@ -111,6 +101,7 @@ export default function PersonProfile({ segments, frontmatter, html, toc, overla
             </p>
           )}
           <ExampleBanner example={frontmatter.example} />
+          <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           {bio && <p className="not-prose text-lg text-gray-700 mb-6">{bio}</p>}
 
           <ContactLinks frontmatter={frontmatter} />
@@ -149,9 +140,7 @@ export default function PersonProfile({ segments, frontmatter, html, toc, overla
             </section>
           )}
 
-          {(affiliation === 'cited-author' ||
-            affiliation === 'external-author' ||
-            affiliation === 'unclaimed') && (
+          {roles.includes('author') && !roles.includes('team-member') && (
             <ClaimProfileCTA name={name as string} />
           )}
         </>

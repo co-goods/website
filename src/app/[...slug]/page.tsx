@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
@@ -15,6 +15,7 @@ import {
   getLibraryReadingIndex,
   getResearchAuthorsIndex,
   getLibraryPublishersIndex,
+  getResearchReportsIndex,
   getResearchSourcesIndex,
   getResearchTagsIndex,
   getUmbrellaIndex,
@@ -23,6 +24,7 @@ import { getTagsIndex, getTopicsIndex, getTagListing, getTopicHub, getGlossaryFa
 import { enumerateAllParams } from '@/lib/content/enumerate';
 import { editUrlForContentFile } from '@/lib/content/source';
 import { publisherOrganizationPath } from '@/lib/content/refs';
+import { isListed, isRendered } from '@/lib/content/visibility';
 import { getDocsTree, findPrevNext, docCrumbs, groupCrumbs, findGroup } from '@/lib/content/docs';
 import ArticleLayout from '@/components/layouts/ArticleLayout';
 import DocLayout from '@/components/layouts/DocLayout';
@@ -30,9 +32,12 @@ import DocCardListing from '@/components/docs/DocCardListing';
 import PlainPageLayout from '@/components/layouts/PlainPageLayout';
 import CollectionIndexLayout from '@/components/layouts/CollectionIndexLayout';
 import LicenseBadge from '@/components/LicenseBadge';
+import WantedPage from '@/components/layouts/WantedPage';
+import HomesLine from '@/components/HomesLine';
 import UmbrellaLandingLayout from '@/components/layouts/UmbrellaLandingLayout';
 import WikiArticle from '@/components/layouts/WikiArticle';
-import EssayDetail from '@/components/layouts/EssayDetail';
+import JournalEntry from '@/components/layouts/JournalEntry';
+import WorkDetail from '@/components/layouts/WorkDetail';
 import LibraryEntry from '@/components/layouts/LibraryEntry';
 import InsightDetail from '@/components/layouts/InsightDetail';
 import ObservationDetail from '@/components/layouts/ObservationDetail';
@@ -41,7 +46,6 @@ import PersonProfile from '@/components/layouts/PersonProfile';
 import OrganizationProfile from '@/components/layouts/OrganizationProfile';
 import { DraftBanner } from '@/components/layouts/atoms';
 import GlossaryTerm from '@/components/layouts/GlossaryTerm';
-import BlogPost from '@/components/layouts/BlogPost';
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -65,6 +69,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           : url,
     },
   };
+  if (resolved?.kind === 'wanted' || resolved?.kind === 'redirect') {
+    return { ...alternates, robots: { index: false, follow: false } };
+  }
+  // Archived and `listed: false` records stay reachable but are never indexed.
+  if (resolved && (resolved.kind === 'page' || resolved.kind === 'standalone') && resolved.filepath.endsWith('.md')) {
+    const fm = matter(fs.readFileSync(resolved.filepath, 'utf8')).data;
+    if (!isListed(fm)) return { ...alternates, robots: { index: false, follow: false } };
+  }
   if (isIndexable(url)) {
     return alternates;
   }
@@ -79,6 +91,12 @@ export default async function CatchAll({ params }: PageProps) {
   const resolved = resolveUrl(slug);
   if (!resolved) notFound();
 
+  // The old URL of a renamed record.
+  if (resolved.kind === 'redirect') permanentRedirect(resolved.to);
+
+  // A record that is linked to but not written yet.
+  if (resolved.kind === 'wanted') return <WantedPage wanted={resolved.wanted} segments={slug} />;
+
   // Plain-page standalones (manifesto, root CONTRIBUTING.md). Rendered via
   // PlainPageLayout - title + body, no collection chrome.
   if (resolved.kind === 'standalone') {
@@ -92,7 +110,7 @@ export default async function CatchAll({ params }: PageProps) {
         frontmatter={mergedFrontmatter}
         html={parsed.rendered.html}
         editUrl={editUrlForContentFile(resolved.filepath)}
-        discord={(typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ?? discordKeyForArea(slug[0])}
+        discord={(typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ?? discordKeyForArea(slug)}
       />
     );
   }
@@ -117,7 +135,7 @@ export default async function CatchAll({ params }: PageProps) {
     );
   }
 
-  // Umbrella landings - /thinking, /resources, /research, /resources/library
+  // Umbrella landings - /resources, /research, /docs, /resources/library
   if (resolved.kind === 'umbrella') {
     const data = getUmbrellaIndex(resolved.name);
     const reading = resolved.name === 'library' ? getLibraryReadingIndex() : undefined;
@@ -162,8 +180,17 @@ export default async function CatchAll({ params }: PageProps) {
           html={parsed.rendered.html}
           toc={parsed.rendered.toc}
           editUrl={editUrlForContentFile(filepath)}
-          discord={(typeof fm.discord === 'string' ? fm.discord : undefined) ?? discordKeyForArea(slug[0])}
+          discord={(typeof fm.discord === 'string' ? fm.discord : undefined) ?? discordKeyForArea(slug)}
           relevanceHtml={relevanceHtml}
+        />
+      );
+    }
+    if (resolved.view === 'research-reports') {
+      return (
+        <CollectionIndexLayout
+          data={getResearchReportsIndex()}
+          collectionName="works"
+          segments={['research', 'reports']}
         />
       );
     }
@@ -274,6 +301,8 @@ export default async function CatchAll({ params }: PageProps) {
   }
 
   const parsed = await readAndRender(resolved.filepath);
+  // An unpublished record has no page.
+  if (!isRendered(parsed.frontmatter)) notFound();
 
   // Merge bodyTitle as a frontmatter fallback if frontmatter.title is missing.
   // This avoids the duplicate-H1 issue: the layout's h1 uses the body's H1
@@ -303,11 +332,12 @@ export default async function CatchAll({ params }: PageProps) {
         next={next}
       >
         <h1 className="text-3xl font-bold text-gray-900 mb-6">{title}</h1>
-        <DraftBanner stage={mergedFrontmatter.stage} />
+        <DraftBanner stage={mergedFrontmatter.stage} status={mergedFrontmatter.status} />
         <div
           className="prose prose-slate max-w-none"
           dangerouslySetInnerHTML={{ __html: parsed.rendered.html }}
         />
+        <HomesLine path={url} editUrl={editUrlForContentFile(resolved.filepath)} />
       </DocLayout>
     );
   }
@@ -329,7 +359,7 @@ export default async function CatchAll({ params }: PageProps) {
     editUrl: editUrlForContentFile(resolved.filepath),
     discord:
       (typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ??
-      discordKeyForArea(slug[0]),
+      discordKeyForArea(slug),
   };
 
   // Render the frontmatter `relevance` (why this node matters to us) through the
@@ -344,8 +374,10 @@ export default async function CatchAll({ params }: PageProps) {
   switch (resolved.collection.layout) {
     case 'WikiArticle':
       return <WikiArticle {...articleProps} relevanceHtml={relevanceHtml} />;
-    case 'EssayDetail':
-      return <EssayDetail {...articleProps} />;
+    case 'JournalEntry':
+      return <JournalEntry {...articleProps} />;
+    case 'WorkDetail':
+      return <WorkDetail {...articleProps} />;
     case 'LibraryEntry': {
       // Key points are written text like the body: render each through the
       // markdown pipeline so licence chips and wikilinks work in them too.
@@ -368,8 +400,6 @@ export default async function CatchAll({ params }: PageProps) {
       return <OrganizationProfile {...articleProps} relevanceHtml={relevanceHtml} />;
     case 'GlossaryTerm':
       return <GlossaryTerm {...articleProps} facets={getGlossaryFacets(slug[slug.length - 1])} relevanceHtml={relevanceHtml} />;
-    case 'BlogPost':
-      return <BlogPost {...articleProps} />;
     default:
       return (
         <ArticleLayout

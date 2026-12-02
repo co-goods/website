@@ -12,11 +12,10 @@ export type CollectionName =
   // Top-level collections under URL groupings
   | 'wiki'
   | 'glossary'
-  | 'essays'
   | 'observations'
   | 'insights'
   | 'hypotheses'
-  | 'reports'
+  | 'works'
   // Per-entity library collections (siblings under /resources/library/)
   | 'books'
   | 'papers'
@@ -30,7 +29,7 @@ export type CollectionName =
   | 'guides'
   | 'licensing'
   // Top-level (no enclosing URL grouping)
-  | 'blog'
+  | 'journal'
   | 'people'
   | 'organizations'
   | 'tags'
@@ -41,8 +40,7 @@ export type CollectionName =
 export type ResolverKind =
   | 'bare-slug'
   | 'glossary-lettered'
-  | 'blog-flattened'
-  | 'reports-versioned'
+  | 'works'
   | 'pages-transparent';
 
 export interface CollectionConfig {
@@ -57,10 +55,14 @@ export interface CollectionConfig {
 }
 
 export const collections: Record<CollectionName, CollectionConfig> = {
-  // /thinking
-  essays:       { name: 'essays',       folder: 'thinking/essays',       urlPrefix: '/thinking/essays',       resolver: 'bare-slug', layout: 'EssayDetail' },
+  // /journal - our own writing: essays, posts and notes, one collection with a
+  // `kind`. Flat folder; the date lives in frontmatter.
+  journal:      { name: 'journal',      folder: 'journal',               urlPrefix: '/journal',               resolver: 'bare-slug', layout: 'JournalEntry', description: 'Essays, posts and notes: our own voice.' },
 
   // /resources
+  // Works: the manifesto and the reports. A single file, or a report with a
+  // folder per version (see works.ts).
+  works:        { name: 'works',        folder: 'resources/works',       urlPrefix: '/resources/works',       resolver: 'works',     layout: 'WorkDetail', description: 'Our own heavy pieces: the manifesto and the reports.' },
   wiki:         { name: 'wiki',         folder: 'resources/wiki',        urlPrefix: '/resources/wiki',        resolver: 'bare-slug', layout: 'WikiArticle' },
   glossary:     { name: 'glossary',     folder: 'resources/glossary',    urlPrefix: '/resources/glossary',    resolver: 'glossary-lettered', layout: 'GlossaryTerm' },
 
@@ -75,7 +77,6 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   observations: { name: 'observations', folder: 'research/observations', urlPrefix: '/research/observations', resolver: 'bare-slug', layout: 'ObservationDetail' },
   insights:     { name: 'insights',     folder: 'research/insights',     urlPrefix: '/research/insights',     resolver: 'bare-slug', layout: 'InsightDetail' },
   hypotheses:   { name: 'hypotheses',   folder: 'research/hypotheses',   urlPrefix: '/research/hypotheses',   resolver: 'bare-slug', layout: 'HypothesisDetail' },
-  reports:      { name: 'reports',      folder: 'research/reports',      urlPrefix: '/research/reports',      resolver: 'reports-versioned', layout: 'ArticleLayout' },
 
   // /docs - top-level docs collections. (Nested sub-collections are supported
   // by the model + layout, but none exist yet; declare them here only once
@@ -92,7 +93,6 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   licensing:    { name: 'licensing',    folder: 'docs/licensing',    urlPrefix: '/docs/licensing',    resolver: 'bare-slug', layout: 'ArticleLayout', label: 'Licensing and rights', description: 'How content is licensed and what contributors agree to.' },
 
   // Top-level (no enclosing URL grouping)
-  blog:          { name: 'blog',          folder: 'blog',          urlPrefix: '/blog',          resolver: 'blog-flattened', layout: 'BlogPost' },
   people:        { name: 'people',        folder: 'people',        urlPrefix: '/people',        resolver: 'bare-slug',      layout: 'PersonProfile' },
   organizations: { name: 'organizations', folder: 'organizations', urlPrefix: '/organizations', resolver: 'bare-slug',      layout: 'OrganizationProfile' },
   tags:          { name: 'tags',          folder: 'tags',          urlPrefix: '/tags',          resolver: 'bare-slug',      layout: 'ArticleLayout' },

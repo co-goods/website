@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { CONTENT_ROOT } from './paths';
+import { isListed, isRendered } from './visibility';
 
 // The glossary is the canonical anchor for every concept (tags + topics are
 // roles on glossary entries, not collections). This module loads the glossary
@@ -24,6 +25,8 @@ export interface GlossaryEntry {
   relatedTerms: string[];
   definition?: string;    // the first sense's first definition (for previews)
   filepath: string;
+  rendered: boolean;      // has a page (status is not unpublished)
+  listed: boolean;        // appears in listings, tag and topic pages, search
 }
 
 // The letter-folder a slug lives in (first char if a-z, else `_`).
@@ -77,6 +80,8 @@ function load(): { bySlug: Map<string, GlossaryEntry>; byAlias: Map<string, stri
           relatedTerms: Array.isArray(rel.related_terms) ? rel.related_terms.map(String) : [],
           definition: typeof firstDef === 'string' ? firstDef : undefined,
           filepath,
+          rendered: isRendered(data),
+          listed: isListed(data),
         };
         bySlug.set(slug, entry);
         for (const a of entry.aliases) byAlias.set(aliasKey(a), slug);
@@ -104,12 +109,14 @@ export function allGlossaryEntries(): GlossaryEntry[] {
   return [...load().bySlug.values()].sort((a, b) => a.title.localeCompare(b.title));
 }
 
+// Tags and topics are listed entries only (an archived or unlisted entry keeps
+// its page but gets no hub).
 export function allTags(): GlossaryEntry[] {
-  return allGlossaryEntries().filter(e => e.tag);
+  return allGlossaryEntries().filter(e => e.tag && e.listed);
 }
 
 export function allTopics(): GlossaryEntry[] {
-  return allGlossaryEntries().filter(e => e.topic);
+  return allGlossaryEntries().filter(e => e.topic && e.listed);
 }
 
 // Canonical URL for a bare concept reference: the topic hub if the entry is a

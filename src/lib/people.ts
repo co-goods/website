@@ -1,20 +1,23 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import { CONTENT_ROOT } from './content/paths';
+import { rolesOf } from './content/roles';
+import { isListed } from './content/visibility';
 
 // People are markdown items in the content repo (content/people/<slug>.md).
 // This loads their frontmatter for listing surfaces like the Core Team grid -
 // the `team` block reads it. (Full profiles still render via the people
-// collection + PersonProfile layout.)
+// collection + PersonProfile layout.) Unpublished people are left out.
 
-const PEOPLE_DIR = path.join(process.cwd(), 'content', 'people');
+const PEOPLE_DIR = path.join(CONTENT_ROOT, 'people');
 
 export interface Person {
   slug: string;
   name: string;
   role?: string;
   bio?: string;
-  affiliation?: string;
+  roles: string[];
   github?: string;
   website?: string;
   status?: string;
@@ -29,15 +32,16 @@ export function loadPeople(): Person[] {
   return fs
     .readdirSync(PEOPLE_DIR)
     .filter(f => f.endsWith('.md') && !f.startsWith('_') && !f.startsWith('template-'))
-    .map(f => {
-      const { data } = matter(fs.readFileSync(path.join(PEOPLE_DIR, f), 'utf8'));
-      const slug = str(data.slug) ?? f.replace(/\.md$/, '');
+    .map(f => ({ file: f, data: matter(fs.readFileSync(path.join(PEOPLE_DIR, f), 'utf8')).data }))
+    .filter(({ data }) => isListed(data))
+    .map(({ file, data }) => {
+      const slug = str(data.slug) ?? file.replace(/\.md$/, '');
       return {
         slug,
         name: str(data.name) ?? slug,
         role: str(data.role),
         bio: str(data.bio),
-        affiliation: str(data.affiliation),
+        roles: rolesOf(data),
         github: str(data.github),
         website: str(data.website),
         status: str(data.status),

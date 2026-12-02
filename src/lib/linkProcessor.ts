@@ -13,8 +13,8 @@
  *      [[resources/wiki/network-coordination]]
  *        → /resources/wiki/network-coordination
  *
- *      [[thinking/essays/on-collaboration]]
- *        → /thinking/essays/on-collaboration
+ *      [[journal/on-collaboration]]
+ *        → /journal/on-collaboration
  *
  *      [[people/jane-doe|Jane Doe]]
  *        → /people/jane-doe (link text: "Jane Doe")
@@ -23,8 +23,8 @@
  *        → /resources/library/publications/example-journal
  *
  *    The first segment must be a recognised umbrella (`research`,
- *    `resources`, `thinking`) or a top-level collection name (`people`,
- *    `blog`, `tags`, `organizations`, `topics`, `docs`). Other shapes
+ *    `resources`) or a top-level collection name (`journal`, `people`,
+ *    `tags`, `organizations`, `topics`, `docs`). Other shapes
  *    fall through to the topic page.
  *
  * 2. **Bare-slug** (no slash): falls through to /topics/<slug>. The
@@ -50,8 +50,7 @@ export interface LinkOptions {
 const RECOGNISED_FIRST_SEGMENTS: Set<string> = new Set([
   'research',
   'resources',
-  'thinking',
-  'blog',
+  'journal',
   'people',
   'organizations',
   'topics',
