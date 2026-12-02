@@ -8,14 +8,14 @@ title: Roadmap
 variant: default
 eyebrow: Initiative
 title: Roadmap
-subtitle: Where Co-Goods is headed — and where you can help.
+subtitle: Where Co-Goods is headed - and where you can help.
 ```
 
 ```callout
 type: info
 title: Coming shortly
 ```
-We're putting our roadmap together — what we're working on now, what's next, and how you can get involved at each step. Check back soon.
+We're putting our roadmap together - what we're working on now, what's next, and how you can get involved at each step. Check back soon.
 
 ```cta
 heading: Want to help shape it?

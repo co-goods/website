@@ -252,7 +252,7 @@ export default async function CatchAll({ params }: PageProps) {
 
   // resolved.kind === 'page'
 
-  // Composed pages (the pages/ namespace) are authored as sections,
+  // Composed pages (the site-pages/ folder) are authored as sections,
   // same as the home page - render them through the section pipeline rather
   // than as a markdown article.
   if (resolved.collection.name === 'pages') {

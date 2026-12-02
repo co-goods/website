@@ -108,6 +108,6 @@ The production build currently has TypeScript errors due to union type handling 
 
 ## License
 
-The code in this repository is licensed under the **MIT License** — see [`LICENSE`](./LICENSE).
+The code in this repository is licensed under the **MIT License** - see [`LICENSE`](./LICENSE).
 
 Content is licensed separately: the research and other content (served from the content repository) defaults to **CC BY-SA 4.0**, with per-item and per-media exceptions. Code licensing and content licensing are independent.

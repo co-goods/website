@@ -98,8 +98,9 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   tags:          { name: 'tags',          folder: 'tags',          urlPrefix: '/tags',          resolver: 'bare-slug',      layout: 'ArticleLayout' },
   topics:        { name: 'topics',        folder: '',              urlPrefix: '/topics',        resolver: 'bare-slug',      layout: 'ArticleLayout' },
 
-  // Composed pages - lives in the website repo, routed transparently.
-  pages:         { name: 'pages',         folder: 'pages',         urlPrefix: '',               resolver: 'pages-transparent', layout: 'ComposedPage' },
+  // Composed pages - live in the website repo's `site-pages/` folder (not
+  // `pages/`, which Next.js reserves for its Pages Router), routed transparently.
+  pages:         { name: 'pages',         folder: 'site-pages',       urlPrefix: '',               resolver: 'pages-transparent', layout: 'ComposedPage' },
 };
 
 export function getCollection(name: string): CollectionConfig | null {

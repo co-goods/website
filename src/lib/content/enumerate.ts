@@ -133,11 +133,11 @@ export function enumerateAllParams(): { slug: string[] }[] {
     params.push({ slug: ['thinking', 'manifesto'] });
   }
 
-  // Composed pages - website/pages/**/<slug>.md served transparently, folder
-  // path = URL path (pages/community/events.md → /community/events). home is
+  // Composed pages - website/site-pages/**/<slug>.md served transparently, folder
+  // path = URL path (site-pages/community/events.md → /community/events). home is
   // excluded; it's served at / by app/page.tsx, not /home.
   if (isCollectionEnabled('pages')) {
-    const pagesRoot = path.join(process.cwd(), 'pages');
+    const pagesRoot = path.join(process.cwd(), 'site-pages');
     const walkPages = (dir: string, prefix: string[]) => {
       if (!fs.existsSync(dir)) return;
       for (const f of fs.readdirSync(dir)) {

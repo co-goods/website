@@ -138,17 +138,17 @@ function resolveStandalone(slug: string[]): ResolvedStandalone | null {
 }
 
 // Composed pages live in the website repo (not the content submodule), under
-// `pages/`. The URL path maps to the file path, at any depth
-// (pages/community/events.md → /community/events). `home` is excluded -
-// pages/home.md is served at / by app/page.tsx, not /home. Runs as a fallback
+// `site-pages/`. The URL path maps to the file path, at any depth
+// (site-pages/community/events.md → /community/events). `home` is excluded -
+// site-pages/home.md is served at / by app/page.tsx, not /home. Runs as a fallback
 // after prefixed collections so /blog, /people, /tags, etc. keep priority;
-// only unclaimed segments fall through to pages/.
-const PAGES_ROOT = path.join(process.cwd(), 'pages');
+// only unclaimed segments fall through to site-pages/.
+const PAGES_ROOT = path.join(process.cwd(), 'site-pages');
 
 function resolvePagesPage(slug: string[]): ResolvedPage | null {
   if (!slug.length) return null;
   if (slug.length === 1 && slug[0] === 'home') return null;
-  // Reject dotfiles and any traversal so the URL can't escape pages/.
+  // Reject dotfiles and any traversal so the URL can't escape site-pages/.
   if (slug.some(s => !s || s.startsWith('.') || s.includes('/') || s.includes('\\'))) {
     return null;
   }
@@ -280,7 +280,7 @@ export function resolveUrl(slug: string[]): ResolveResult | null {
   const index = resolveIndex(slug);
   if (index) return index;
 
-  // Fallback: unclaimed single segments map to pages/<slug>.md (website repo).
+  // Fallback: unclaimed single segments map to site-pages/<slug>.md (website repo).
   return resolvePagesPage(slug);
 }
 
