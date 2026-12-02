@@ -94,7 +94,7 @@ function resolveWorksPage(cfg: CollectionConfig, rest: string[]): ResolvedPage |
 // Plain-page standalones: none at present. (The manifesto is a work at
 // /resources/works/manifesto, with /manifesto redirecting to it; the repo
 // CONTRIBUTING.md is GitHub-only.) Kept as the hook for one-off files.
-function resolveStandalone(_slug: string[]): ResolvedStandalone | null {
+function resolveStandalone(): ResolvedStandalone | null {
   return null;
 }
 
@@ -238,7 +238,7 @@ export type ResolveResult = Resolved | ResolvedUmbrella | ResolvedDerived | Reso
 
 export function resolveUrl(slug: string[]): ResolveResult | null {
   // Plain-page standalones first (none at present).
-  const standalone = resolveStandalone(slug);
+  const standalone = resolveStandalone();
   if (standalone) return standalone;
 
   const umbrella = resolveUmbrella(slug);

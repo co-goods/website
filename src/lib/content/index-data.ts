@@ -178,7 +178,7 @@ const JOURNAL_KIND_LABELS: Record<string, string> = { essay: 'Essay', post: 'Pos
 // /journal - newest first by publishedAt (falling back to created).
 export function getJournalIndex(): IndexData {
   const dir = path.join(CONTENT_ROOT, folderOf('journal'));
-  const items: (IndexItem & { date: string })[] = [];
+  const items: { item: IndexItem; date: string }[] = [];
   if (fs.existsSync(dir)) {
     for (const file of fs.readdirSync(dir)) {
       if (!file.endsWith('.md') || file.startsWith('_') || file === 'INDEX.md') continue;
@@ -188,18 +188,20 @@ export function getJournalIndex(): IndexData {
       if (!isListed(fm)) continue;
       const date = String(fm.publishedAt ?? fm.created ?? '').slice(0, 10);
       items.push({
-        url: `${urlPrefixOf('journal')}/${slug}`,
-        slug,
-        title: meta.title,
-        summary: meta.summary,
-        typeLabel: typeof fm.kind === 'string' ? JOURNAL_KIND_LABELS[fm.kind] ?? fm.kind : undefined,
-        published: date || undefined,
         date,
+        item: {
+          url: `${urlPrefixOf('journal')}/${slug}`,
+          slug,
+          title: meta.title,
+          summary: meta.summary,
+          typeLabel: typeof fm.kind === 'string' ? JOURNAL_KIND_LABELS[fm.kind] ?? fm.kind : undefined,
+          published: date || undefined,
+        },
       });
     }
   }
-  items.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
-  return { title: 'Journal', description: 'Essays, posts and notes: our own voice.', items: items.map(({ date: _d, ...i }) => i) };
+  items.sort((a, b) => b.date.localeCompare(a.date) || a.item.title.localeCompare(b.item.title));
+  return { title: 'Journal', description: 'Essays, posts and notes: our own voice.', items: items.map(i => i.item) };
 }
 
 function worksAsItems(filter: (fm: Record<string, unknown>) => boolean): IndexItem[] {

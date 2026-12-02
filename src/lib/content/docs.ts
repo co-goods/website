@@ -63,14 +63,12 @@ function readItems(cfg: CollectionConfig): DocItem[] {
   return fs
     .readdirSync(dir)
     .filter(f => f.endsWith('.md') && !f.startsWith('template-') && !f.startsWith('_') && f !== 'INDEX.md')
-    .map(f => {
-      const filepath = path.join(dir, f);
-      const slug = f.replace(/\.md$/, '');
-      const { title, description, order, stage, listed } = readMeta(filepath);
-      return { url: `${cfg.urlPrefix}/${slug}`, filepath, title, description, order, stage, listed };
+    .map(f => ({ f, filepath: path.join(dir, f), meta: readMeta(path.join(dir, f)) }))
+    .filter(({ meta }) => meta.listed)
+    .map(({ f, filepath, meta }) => {
+      const { title, description, order, stage } = meta;
+      return { url: `${cfg.urlPrefix}/${f.replace(/\.md$/, '')}`, filepath, title, description, order, stage };
     })
-    .filter(item => item.listed)
-    .map(({ listed: _l, ...item }) => item)
     .sort((a, b) => a.order - b.order);
 }
 
