@@ -46,7 +46,7 @@ columns: 2
 link: true
 cta:
   heading: Is this you?
-  body: We're a small team and growing. If this work is yours — or you think it should be — we'd love to talk.
+  body: We're a small team and growing. If this work is yours - or you think it should be - we'd love to talk.
   label: Get in touch
   href: /community
 ```

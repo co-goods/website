@@ -1,7 +1,7 @@
 ---
 template: overlay
 template_version: 1.0.0
-title: Overlay — On Collaboration
+title: Overlay - On Collaboration
 note: Site-specific sections spliced into the rendered essay. The source essay has no knowledge of this file.
 ---
 
@@ -12,7 +12,7 @@ position: top
 type: info
 title: Editor's note
 ```
-This essay is an early placeholder — shared so the community can engage as the thinking develops.
+This essay is an early placeholder - shared so the community can engage as the thinking develops.
 
 ```cta
 name: discuss-cta
