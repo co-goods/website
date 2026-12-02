@@ -8,6 +8,7 @@ import { allGlossaryEntries, getGlossaryEntry } from './glossary';
 import { resolvePublisherRef, LIBRARY_PUBLISHERS_PREFIX } from './refs';
 import { allWorks, isReport, WORK_KIND_LABELS } from './works';
 import { isListed } from './visibility';
+import { hasRole } from './roles';
 
 export interface IndexItem {
   url: string;
@@ -136,10 +137,9 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
         urlPrefixOf('people'),
         'People',
         'Profiles of people involved in Co-Goods.',
-        fm => {
-          const a = typeof fm.affiliation === 'string' ? fm.affiliation : '';
-          return a !== 'cited-author' && a !== 'external-author';
-        },
+        // People who work on Co-Goods; authors of library works are listed
+        // under Research → Authors.
+        fm => hasRole(fm, 'team-member'),
       );
     case 'organizations':
       return listFolderAsIndex(folderOf('organizations'), urlPrefixOf('organizations'), 'Organizations', 'Organisations involved with Co-Goods.');
@@ -235,18 +235,15 @@ export function getResearchReportsIndex(): IndexData {
 
 // ---------- Derived views ----------
 
-// /research/authors - people with affiliation in cited-author /
-// external-author / unclaimed (inverse of the /people index filter)
+// /research/authors - people with the `author` role (their works are in the
+// library); /people lists team members
 export function getResearchAuthorsIndex(): IndexData {
   return listFolderAsIndex(
     folderOf('people'),
     urlPrefixOf('people'),
     'Authors',
     'Cited and external authors referenced in Co-Goods research.',
-    fm => {
-      const a = typeof fm.affiliation === 'string' ? fm.affiliation : '';
-      return a === 'cited-author' || a === 'external-author' || a === 'unclaimed';
-    },
+    fm => hasRole(fm, 'author'),
   );
 }
 

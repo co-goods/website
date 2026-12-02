@@ -41,7 +41,7 @@ This research database serves as both a working tool for our investigation and a
 
 ```team
 heading: Core team
-filter: co-goods-team
+filter: team-member
 columns: 2
 link: true
 cta:

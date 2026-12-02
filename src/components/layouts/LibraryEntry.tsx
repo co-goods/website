@@ -125,6 +125,8 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
 
+          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
+
           <dl className="not-prose mt-6 mb-6 border-t border-gray-100">
             {publisherRef && (
               <MetaRow label="Publisher">

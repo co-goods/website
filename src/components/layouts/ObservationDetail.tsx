@@ -45,6 +45,8 @@ export default function ObservationDetail({ segments, frontmatter, html, toc, ov
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
 
+          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
+
           <div className="mt-2 space-y-1">
             <SourceList slugs={frontmatter.sources} />
             <CollectionRefList

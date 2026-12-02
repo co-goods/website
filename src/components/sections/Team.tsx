@@ -4,14 +4,14 @@ import { loadPeople } from '@/lib/people';
 import { getCollection } from '@/lib/content/collections';
 import PersonCard from './PersonCard';
 
-// A grid of people, read from the content repo and filtered by `affiliation`
+// A grid of people, read from the content repo and filtered by role
 // (e.g. the Core Team). Configurable: how many columns, whether names link to
 // full profiles, and an optional trailing CTA card (an "Is this you?" style
 // invitation) rendered as the last cell.
 //
 //   ```team
 //   heading: Core team
-//   filter: co-goods-team   # affiliation to match; omit for everyone
+//   filter: team-member     # role to match; omit for everyone
 //   columns: 2
 //   link: true              # link names to /people/<slug>
 //   cta:
@@ -70,8 +70,10 @@ function JoinCard({ cta }: { cta: TeamCta }) {
 }
 
 export default function Team({ heading, filter, columns = 2, link = false, cta }: TeamProps) {
-  let people = loadPeople().filter(p => p.status !== 'inactive');
-  if (filter) people = people.filter(p => p.affiliation === filter);
+  let people = loadPeople();
+  // `filter` names a role; the older affiliation word for the team still works.
+  const role = filter === 'co-goods-team' ? 'team-member' : filter;
+  if (role) people = people.filter(p => p.roles.includes(role));
 
   const peopleUrl = getCollection('people')?.urlPrefix ?? '/people';
 

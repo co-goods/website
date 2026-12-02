@@ -49,6 +49,7 @@ export default function WorkDetail({ segments, frontmatter, html, toc, overlay, 
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           <Summary summary={frontmatter.summary} />
           <PeopleList label="By" slugs={frontmatter.authors} />
+          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
           {isReport(frontmatter) && (
             <div className="mt-2">
               <CollectionRefList label="Tests" collection="hypotheses" slugs={frontmatter.hypotheses} />

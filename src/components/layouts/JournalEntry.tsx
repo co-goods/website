@@ -57,6 +57,7 @@ export default function JournalEntry({ segments, frontmatter, html, toc, overlay
           )}
           <Summary summary={frontmatter.summary} />
           <PeopleList label="By" slugs={frontmatter.authors} />
+          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
           <TagList tags={frontmatter.tags} />
           <RelatedList entries={frontmatter.related} />
           <LicenseLine license={frontmatter.license} url={frontmatter.license_url} />
