@@ -155,11 +155,49 @@ function qualifiedTarget(target) {
   return { exists: false };
 }
 
-const codeFence = /```[\s\S]*?```|`[^`\n]*`/g;
+// Code regions are skipped, found as Markdown does: a fence of three or more
+// backticks or tildes closes only at a line of the same character at least as
+// long (so fences can nest), and inline spans close on an equal run. A copy of
+// maskCode in src/lib/codeRegions.ts; keep the two in step.
+const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
+const INLINE_CODE = /(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g;
+function maskCode(text, replace) {
+  const out = [];
+  let prose = [];
+  let block = [];
+  let fence = null;
+  const flushProse = () => {
+    if (prose.length) out.push(prose.join('\n').replace(INLINE_CODE, m => replace(m)));
+    prose = [];
+  };
+  for (const line of text.split('\n')) {
+    if (!fence) {
+      const m = FENCE_OPEN.exec(line);
+      if (m && !(m[1][0] === '`' && line.slice(m[0].length).includes('`'))) {
+        flushProse();
+        fence = { ch: m[1][0], len: m[1].length };
+        block = [line];
+      } else {
+        prose.push(line);
+      }
+      continue;
+    }
+    block.push(line);
+    const t = line.trim();
+    if (t.length >= fence.len && [...t].every(c => c === fence.ch)) {
+      out.push(replace(block.join('\n')));
+      fence = null;
+      block = [];
+    }
+  }
+  if (fence) out.push(replace(block.join('\n')));
+  flushProse();
+  return out.join('\n');
+}
 const wikilink = /\[\[([^\]]+)\]\]/g;
 for (const [file, { data, content }] of parsed) {
   // 1 + 4: links in bodies
-  const body = content.replace(codeFence, '');
+  const body = maskCode(content, () => '');
   let m;
   while ((m = wikilink.exec(body))) {
     const target = m[1].split('|')[0].trim();

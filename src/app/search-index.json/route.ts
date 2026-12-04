@@ -4,6 +4,7 @@ import { enumerateAllParams } from '@/lib/content/enumerate';
 import { resolveUrl } from '@/lib/content/resolver';
 import { allTags, allTopics } from '@/lib/content/glossary';
 import { isListed } from '@/lib/content/visibility';
+import { maskCode } from '@/lib/codeRegions';
 
 // Build-time search index. A force-static route handler: Next prerenders it to
 // a flat /search-index.json at build, so search costs nothing at runtime - the
@@ -26,8 +27,7 @@ interface SearchDoc {
 
 // Strip markdown/wikilink/fence noise to plain-ish text for indexing.
 function plainText(md: string): string {
-  return md
-    .replace(/```[\s\S]*?```/g, ' ')
+  return maskCode(md, code => (code.startsWith('`') && !code.includes('\n') ? code.replace(/`/g, '') : ' '))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
