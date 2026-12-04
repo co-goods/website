@@ -7,6 +7,7 @@ import { resolveQualifiedRef } from './refs';
 import { CONTENT_ROOT } from './paths';
 import { allWorks } from './works';
 import { isRendered } from './visibility';
+import { maskCode } from '../codeRegions';
 
 // "Wanted" pages: a link to a record that does not exist yet, in a collection
 // that grows by request, gets a page at the URL the record will have. It says
@@ -35,7 +36,6 @@ export const WANTED_COPY: Partial<Record<CollectionName, { noun: string; channel
   organizations: { noun: 'organisation', channel: 'library' },
 };
 
-const codeFence = /```[\s\S]*?```|`[^`\n]*`/g;
 const wikilink = /\[\[([^\]]+)\]\]/g;
 
 let cache: Map<string, Wanted> | null = null;
@@ -86,7 +86,7 @@ export function wantedMap(): Map<string, Wanted> {
       url,
       title: String(data.title || data.name || url.split('/').pop()),
     };
-    const body = content.replace(codeFence, '');
+    const body = maskCode(content, () => '');
     let m: RegExpExecArray | null;
     while ((m = wikilink.exec(body))) {
       const target = m[1].split('|')[0].trim().replace(/#.*$/, '');

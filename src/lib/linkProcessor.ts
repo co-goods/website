@@ -36,6 +36,7 @@
 import { collections, CollectionName } from './content/collections';
 import { resolveLicense, licenseSentinel } from './licenses';
 import { conceptUrl } from './content/glossary';
+import { maskCode } from './codeRegions';
 import { publisherOrganizationPath, LIBRARY_PUBLISHERS_PREFIX } from './content/refs';
 
 export interface LinkOptions {
@@ -70,13 +71,13 @@ function buildUrlFromQualifiedPath(linkPath: string): string {
   return `/${linkPath}`;
 }
 
-// Mask out code regions (fenced ```...``` and inline `...`) before running
-// the wikilink regex, so wikilinks inside code stay as literal syntax
-// rather than getting rewritten into link syntax. After processing,
-// restore the originals.
+// Mask out code regions (fenced blocks, including nested fences, and inline
+// spans) before running the wikilink regex, so wikilinks inside code stay as
+// literal syntax rather than getting rewritten into link syntax. After
+// processing, restore the originals.
 function withCodeRegionsMasked(content: string, transform: (s: string) => string): string {
   const placeholders: string[] = [];
-  const masked = content.replace(/(```[\s\S]*?```|`[^`\n]*`)/g, match => {
+  const masked = maskCode(content, match => {
     placeholders.push(match);
     return `\x00CODE_${placeholders.length - 1}\x00`;
   });
