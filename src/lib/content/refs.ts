@@ -25,9 +25,15 @@ function readTitle(filepath: string, fallback: string): string {
 }
 
 // Library is no longer a single collection - `sources:` and friends reference
-// a slug that may live in books, papers, reports, articles, standards or publications. This
-// virtual lookup walks the sub-collections in order and returns the first hit.
-const LIBRARY_SUB_COLLECTIONS = ['books', 'papers', 'reports', 'articles', 'standards', 'publications'] as const;
+// a slug that may live in books, papers, reports, declarations, articles,
+// standards or publications. This virtual lookup walks the sub-collections in
+// order and returns the first hit; failing that, one of our own works, which
+// can be cited as a source too.
+const LIBRARY_SUB_COLLECTIONS = ['books', 'papers', 'reports', 'declarations', 'articles', 'standards', 'publications'] as const;
+
+// Where a source that exists nowhere is "wanted": a library entry whose type is
+// not known yet (see wanted.ts).
+export const LIBRARY_WANTED_PREFIX = '/resources/library';
 
 function resolveLibraryRef(slug: string): ResolvedRef {
   for (const sub of LIBRARY_SUB_COLLECTIONS) {
@@ -42,8 +48,10 @@ function resolveLibraryRef(slug: string): ResolvedRef {
       };
     }
   }
-  // Not found anywhere - return a books URL as fallback (so links don't break)
-  return { url: `/resources/library/books/${slug}`, label: slug, exists: false };
+  const work = workFile(slug);
+  if (work) return { url: `${collections.works.urlPrefix}/${slug}`, label: readTitle(work.filepath, slug), exists: true };
+  // Found nowhere: the link leads to the wanted page for this library entry.
+  return { url: `${LIBRARY_WANTED_PREFIX}/${slug}`, label: slug, exists: false };
 }
 
 // A `publisher:` slug names an organisation first, then a person (a person can
@@ -92,7 +100,7 @@ export function resolveAuthorRef(slug: string): ResolvedRef {
 
 // The library works (books, papers, reports, articles, standards) that point
 // at a slug, for the lists on an organisation or person page.
-const LIBRARY_WORK_COLLECTIONS = ['books', 'papers', 'reports', 'articles', 'standards'] as const;
+const LIBRARY_WORK_COLLECTIONS = ['books', 'papers', 'reports', 'declarations', 'articles', 'standards'] as const;
 
 // Works whose `publisher:` is this slug.
 export function libraryWorksByPublisher(slug: string): ResolvedRef[] {
@@ -146,7 +154,8 @@ function libraryWorksWhere(match: (data: Record<string, unknown>) => boolean): R
 // Resolve a bare slug inside a known collection. URL is built from the
 // collection's urlPrefix so it adapts to URL grouping changes automatically.
 // The string 'library' is a virtual lookup across the bibliographic
-// sub-collections (books, papers, reports, articles, standards, publications).
+// sub-collections (books, papers, reports, declarations, articles, standards,
+// publications) and then our own works.
 export function resolveRef(collection: CollectionName | 'library', slug: string): ResolvedRef {
   if (collection === 'library') return resolveLibraryRef(slug);
 
