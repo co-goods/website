@@ -75,6 +75,17 @@ export function allWorks(): Work[] {
   return works;
 }
 
+// A work is not a library record, but it is listed in the library beside other
+// people's, under the type it would have there: a report, or (the manifesto) a
+// declaration.
+export type LibraryType = 'reports' | 'declarations';
+
+export function libraryTypeOf(fm: Record<string, unknown>): LibraryType | null {
+  if (isReport(fm)) return 'reports';
+  if (fm.kind === 'manifesto') return 'declarations';
+  return null;
+}
+
 export function isReport(fm: Record<string, unknown>): boolean {
   return typeof fm.kind === 'string' && REPORT_KINDS.includes(fm.kind);
 }

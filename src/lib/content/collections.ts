@@ -20,6 +20,7 @@ export type CollectionName =
   | 'books'
   | 'papers'
   | 'reports'
+  | 'declarations'
   | 'publications'
   | 'standards'
   | 'articles'
@@ -76,6 +77,10 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   publications: { name: 'publications', folder: 'resources/library/publications', urlPrefix: '/resources/library/publications', resolver: 'bare-slug', layout: 'LibraryEntry' },
   standards:    { name: 'standards',    folder: 'resources/library/standards',    urlPrefix: '/resources/library/standards',    resolver: 'bare-slug', layout: 'LibraryEntry' },
   articles:     { name: 'articles',     folder: 'resources/library/articles',     urlPrefix: '/resources/library/articles',     resolver: 'bare-slug', layout: 'LibraryEntry' },
+
+  // Texts that declare a position (manifestos, declarations, charters, open
+  // letters) by others. Our own manifesto is a work, listed here too.
+  declarations: { name: 'declarations', folder: 'resources/library/declarations', urlPrefix: '/resources/library/declarations', resolver: 'bare-slug', layout: 'LibraryEntry' },
 
   // /research
   observations: { name: 'observations', folder: 'research/observations', urlPrefix: '/research/observations', resolver: 'bare-slug', layout: 'ObservationDetail' },

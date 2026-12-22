@@ -32,6 +32,7 @@ const KNOWN_TYPES: Record<string, string> = {
   book: 'Book',
   paper: 'Paper',
   report: 'Report',
+  declaration: 'Declaration',
   standard: 'Standard',
   podcast: 'Podcast',
   'podcast-episode': 'Podcast episode',

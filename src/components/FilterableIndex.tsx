@@ -22,7 +22,7 @@ interface FilterableIndexProps {
 }
 
 const ALL_TYPES = 'all';
-const TYPE_ORDER = ['Book', 'Paper', 'Report', 'Article', 'Standard'];
+const TYPE_ORDER = ['Book', 'Paper', 'Report', 'Declaration', 'Article', 'Standard'];
 const typeKey = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
 
 const PILL = 'rounded-full border px-3 py-1 text-sm font-medium transition-colors';
@@ -150,6 +150,11 @@ export default function FilterableIndex({ items, defaultFilter = 'featured' }: F
                   {item.typeLabel && (
                     <span className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-xs font-medium text-gray-600">
                       {item.typeLabel}
+                    </span>
+                  )}
+                  {item.ours && (
+                    <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700">
+                      Co-Goods
                     </span>
                   )}
                   {item.isFeatured && (

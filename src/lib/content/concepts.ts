@@ -20,7 +20,7 @@ import type { IndexData, IndexItem } from './index-data';
 const RECORD_COLLECTIONS: CollectionName[] = [
   'wiki', 'journal',
   'observations', 'insights', 'hypotheses',
-  'books', 'papers', 'reports', 'publications', 'standards', 'articles',
+  'books', 'papers', 'reports', 'declarations', 'publications', 'standards', 'articles',
   'people', 'organizations',
 ];
 
@@ -170,7 +170,7 @@ export function getTopicHub(slug: string): IndexData | null {
 // The library collections a concept may also be catalogued in (the SPDX case:
 // a glossary concept whose work is a `standards` library entry).
 const LIBRARY_COLLECTIONS: CollectionName[] = [
-  'books', 'papers', 'reports', 'articles', 'standards', 'publications',
+  'books', 'papers', 'reports', 'declarations', 'articles', 'standards', 'publications',
 ];
 
 export interface FacetPreview {
