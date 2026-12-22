@@ -1,110 +1,94 @@
-# Co-Goods Website
+# Co-Goods website
 
-Next.js website for presenting Co-Goods research and whitepaper content.
+The website for [Co-Goods](https://cogoods.org), an open-innovation research initiative. It is a Next.js site that renders the content in the [content repository](https://github.com/co-goods/content): the journal, the glossary, the wiki, the library, the research records and the docs.
 
-## Development
+This repository holds the code, the site's own pages and its configuration. The content itself is written in the content repository and mounted here as a submodule.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 20 or later and git. Everything this site depends on is public, so no access has to be granted.
 
 ```bash
+git clone --recurse-submodules https://github.com/co-goods/website.git
+cd website
 npm install
-npm run dev          # Start development server (http://localhost:3000)
-npm run build        # Build for production (has TypeScript issues - use dev mode)
-npm run start        # Start production server
-npm run lint         # Run ESLint
+echo "NEXT_PUBLIC_DEV_MODE=true" > .env.local
+npm run dev
 ```
 
-## Technology Stack
+Then open <http://localhost:3000>.
 
-- **Framework**: Next.js 15 with TypeScript and App Router
-- **Styling**: Tailwind CSS with responsive design
-- **Content**: Markdown with gray-matter frontmatter parsing
-- **Link Processing**: Automatic Obsidian wikilink conversion
-- **Deployment**: Ready for Vercel or Netlify
+Two things in those steps are easy to miss:
 
-## Features
+- **`--recurse-submodules`** fetches the two submodules the site needs: `content/` (the content) and `grund/` (the design system). If you cloned without it, run `git submodule update --init`.
+- **`NEXT_PUBLIC_DEV_MODE=true`** makes every page reachable. Without it only the pages switched on for the public site are shown, and most addresses answer "not found". The switches are in `src/site.config.ts`.
 
-### ✅ Fully Functional Website
-- **All pages working**: Sources, Authors, Contributors, Tags, Insights, About
-- **Dynamic routing**: Individual pages for each content item via `[slug]/page.tsx`
-- **Responsive design**: Mobile-first approach with Tailwind breakpoints
-- **Cross-linking**: Clickable tags and automatic relationship building
+No other setting is needed to look at the site. `.env.example` lists the rest, such as the newsletter signup.
 
-### ✅ Obsidian Integration  
-- **Wikilink processing**: `[[antirival]]` → `/tags/antirival`
-- **Natural writing**: Use Obsidian syntax, get website-ready output
-- **Structured data**: YAML frontmatter drives website features
+## Test a branch
 
-## Content Integration
+A change is proposed as a branch and a pull request against `staging`. To look at one on your own computer, once it is pushed:
 
-The website automatically renders active content from the `content/` submodule
-(`co-goods/content` on GitHub):
-
-- Insights from `content/insights/`
-- Wiki articles from `content/wiki/`
-- Essays from `content/essays/`
-- Library entries from `content/library/`
-- People profiles from `content/people/`
-- Glossary terms from `content/glossary/`
-- Blog posts from `content/blog/<year>/<month>/`
-- Observations and hypotheses from `content/observations/` and `content/hypotheses/`
-- Tag definitions from `content/tags/`
-- About page from `content/about.md`
-
-**Important**: Only content with `status: "active"` in the YAML frontmatter will be displayed.
-
-## Project Structure
-
-```
-src/
-├── app/              # Next.js app router pages
-│   ├── page.tsx      # Homepage with project overview
-│   ├── insights/     # Research insights + [slug] pages
-│   ├── sources/      # Academic sources + [slug] pages  
-│   ├── authors/      # Author profiles + [slug] pages
-│   ├── contributors/ # Team members + [slug] pages
-│   ├── tags/         # Tag definitions + [slug] pages
-│   └── about/        # About page (from markdown)
-├── components/       # React components
-│   └── Navigation.tsx # Main site navigation
-├── lib/             # Utilities
-│   ├── markdown.ts   # Content parsing with wikilink processing
-│   └── linkProcessor.ts # Obsidian → website link conversion
-└── types/           # TypeScript type definitions
-    └── content.ts    # Interfaces for all content types
+```bash
+git fetch
+git switch <branch-name>
+git submodule update --init
+npm install
+npm run dev
 ```
 
-## Current Content
+`git submodule update` matters: a branch can pin a different version of the content, and without that step you would be looking at the new code with the old content.
 
-- **1 Source**: Olleros antirival goods paper (2018)
-- **1 Author**: F. Xavier Olleros with relevance analysis
-- **5 Tags**: antirival, network-effects, sharing-economy, commons, goods-theory
-- **1 Contributor**: Pontus Karlsson (project lead)
-- **Website**: All pages functional with proper cross-linking
+To go back: `git switch staging`, then `git submodule update` again.
 
-## Known Issues
+## Use your own copy of the content
 
-### TypeScript Build Issue
-The production build currently has TypeScript errors due to union type handling in dynamic pages. The website works perfectly in development mode (`npm run dev`), but `npm run build` fails on TypeScript strict checks.
+To see content that is not committed yet, point the site at a folder that holds a copy of the content repository:
 
-**Issue**: ContentType union doesn't properly handle shared properties across different content types.
-**Workaround**: Use development mode for now. Production build can be fixed by adding proper type assertions.
-**Priority**: Low (doesn't affect development workflow)
+```bash
+CONTENT_DIR=~/path/to/content npm run dev
+```
 
-## Architecture Decisions
+The site then reads that folder in place of the `content/` submodule. Nothing is written to it.
 
-### ✅ Markdown-First Content
-- All content stored as `.md` files with YAML frontmatter
-- Website dynamically parses and renders content
-- No database required - content is version-controlled
+## Commands
 
-### ✅ Next.js 15 App Router
-- Uses latest Next.js patterns with proper async params handling
-- Static generation with `generateStaticParams()` for performance
-- Dynamic routing with `[slug]/page.tsx` pattern
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the site on your computer, reloading as files change |
+| `npm run check:content` | Checks the content: every file parses, and every reference that must resolve does. Prints warnings for the editors |
+| `npm run build` | Runs the content check, then builds the site for production |
+| `npm run start` | Serves a production build |
+| `npm run lint` | Runs the linter |
 
-### ✅ Hybrid Linking System
-- Supports both Obsidian `[[wikilinks]]` and standard markdown links
-- Automatic conversion for website compatibility
-- Structured YAML frontmatter for programmatic relationships
+A failed content check stops the build. Its message names the file and the reference at fault.
+
+## How it is put together
+
+| Folder | Holds |
+|---|---|
+| `content/` | The content repository, as a submodule. Do not edit it here: write in the content repository, then move the pointer |
+| `grund/` | The design system, as a submodule |
+| `site-pages/` | The site's own pages (home, about, community and so on), written as sections in Markdown |
+| `overlays/` | Site-specific sections added to a content page without changing the content file |
+| `src/app/` | The routes. One catch-all route renders every content page |
+| `src/lib/content/` | How an address maps to a file: the registry of collections, the resolver, the listings |
+| `src/components/` | Layouts, one per kind of page, and the sections pages are built from |
+| `src/site.config.ts` | What is switched on for the public site, and the site's links |
+| `scripts/check-content.mjs` | The content check |
+
+A content file's folder is its address: `content/resources/wiki/network-coordination.md` is served at `/resources/wiki/network-coordination`. The registry in `src/lib/content/collections.ts` lists every collection, its folder, its address and its layout.
+
+## Branches
+
+- **`staging`** is the default branch and where work is merged. Open pull requests against it.
+- **`main`** is what [cogoods.org](https://cogoods.org) shows.
+
+Both are protected: changes arrive by pull request.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md). To contribute research or other content, go to the [content repository](https://github.com/co-goods/content).
 
 ## License
 
