@@ -4,7 +4,9 @@
  *
  * Fails the build only on broken structure:
  *   - a file whose frontmatter does not parse as YAML (the file is named)
- *   - `authors:` / `added-by:` slug with no people/ entry
+ *   - `authors:` / `added-by:` slug with no people/ entry (on a library item an
+ *     author may also be an organisation)
+ *   - a slug used by both a person and an organisation
  *   - `publisher:` slug with no organisation or person entry
  *   - `publication:` slug with no library publication entry
  *   - `sources_by_author:` slug with no library work
@@ -95,6 +97,7 @@ const libraryWorkSlugs = new Set([
   ...slugsIn('resources/library/books'),
   ...slugsIn('resources/library/papers'),
   ...slugsIn('resources/library/reports'),
+  ...slugsIn('resources/library/declarations'),
   ...slugsIn('resources/library/articles'),
   ...slugsIn('resources/library/standards'),
 ]);
@@ -133,6 +136,11 @@ for (const file of records) {
 }
 
 // ---- warnings ----
+// Our own works, by slug: a single file, or a folder per version.
+const worksDir = path.join(CONTENT_ROOT, 'resources/works');
+const workSlugs = new Set(fs.existsSync(worksDir)
+  ? fs.readdirSync(worksDir).filter(e => !e.startsWith('_') && !e.startsWith('.') && e !== 'INDEX.md').map(e => e.replace(/\.md$/, ''))
+  : []);
 const missingTargets = new Map();   // target → Set of linking files
 const addMissing = (target, file) => {
   if (!missingTargets.has(target)) missingTargets.set(target, new Set());
@@ -229,6 +237,12 @@ for (const [file, { data, content }] of parsed) {
   }
   for (const t of Array.isArray(data.not_to_be_confused_with) ? data.not_to_be_confused_with : []) {
     if (typeof t === 'string' && t.trim() && !conceptSlugs.has(t.trim())) addMissing(`resources/glossary/${t.trim()}`, file);
+  }
+  // 1: a source that is neither in the library nor one of our works is wanted
+  for (const s of Array.isArray(data.sources) ? data.sources : []) {
+    if (typeof s !== 'string' || !s.trim()) continue;
+    const slug = s.trim();
+    if (!libraryWorkSlugs.has(slug) && !publicationSlugs.has(slug) && !workSlugs.has(slug)) addMissing(`resources/library/${slug}`, file);
   }
   // 2 + 3: tags and topics
   if (rel(file).startsWith('docs')) continue;

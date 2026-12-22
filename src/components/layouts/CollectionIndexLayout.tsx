@@ -17,7 +17,7 @@ interface CollectionIndexLayoutProps {
 const GROUP_ORDER = [
   'Glossary',
   'Journal', 'Work', 'Wiki', 'Insight', 'Observation', 'Hypothesis',
-  'Book', 'Paper', 'Article', 'Standard', 'Publication',
+  'Book', 'Paper', 'Report', 'Declaration', 'Article', 'Standard', 'Publication',
   'Person', 'Organization',
 ];
 
@@ -27,6 +27,11 @@ function ItemRow({ item, showType }: { item: IndexItem; showType?: boolean }) {
       <Link href={item.url} className="group block">
         <div className="flex items-baseline gap-2">
           <span className="text-lg font-medium text-gray-900 group-hover:text-indigo-700">{item.title}</span>
+          {item.ours && (
+            <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-700">
+              Co-Goods
+            </span>
+          )}
           {showType && item.typeLabel && (
             <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-gray-500">
               {item.typeLabel}

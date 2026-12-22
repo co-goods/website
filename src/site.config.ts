@@ -35,6 +35,7 @@ export const enabledCollections = {
   books: false,
   papers: false,
   reports: false,
+  declarations: false,
   publications: false,
   standards: false,
   articles: false,

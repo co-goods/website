@@ -6,7 +6,7 @@ import { collections, getCollection, CollectionName } from './collections';
 import { CONTENT_ROOT } from './paths';
 import { allGlossaryEntries, getGlossaryEntry } from './glossary';
 import { resolvePublisherRef, LIBRARY_PUBLISHERS_PREFIX } from './refs';
-import { allWorks, isReport, WORK_KIND_LABELS } from './works';
+import { allWorks, isReport, libraryTypeOf, LibraryType, WORK_KIND_LABELS } from './works';
 import { isListed } from './visibility';
 import { hasRole } from './roles';
 
@@ -22,6 +22,8 @@ export interface IndexItem {
   // Human label for the source collection ("Book", "Paper"), set when items
   // from several collections are merged into one list.
   typeLabel?: string;
+  // One of our own works, listed beside other people's (the library).
+  ours?: boolean;
   // Bibliographic display fields for the library reading list. Slugs are
   // resolved to display names at build time; absent fields are omitted.
   authors?: string[];
@@ -150,7 +152,9 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
     case 'papers':
       return listFolderAsIndex(folderOf('papers'), urlPrefixOf('papers'), 'Papers');
     case 'reports':
-      return listFolderAsIndex(folderOf('reports'), urlPrefixOf('reports'), 'Reports', 'Reports, white papers, working papers and guidelines issued by organisations.');
+      return libraryTypeIndex('reports', 'Reports', 'Reports, white papers, working papers and guidelines issued by organisations.');
+    case 'declarations':
+      return libraryTypeIndex('declarations', 'Declarations', 'Texts that declare a position: manifestos, declarations, charters and open letters.');
     case 'publications':
       return listFolderAsIndex(folderOf('publications'), urlPrefixOf('publications'), 'Publications');
     case 'standards':
@@ -222,6 +226,39 @@ function worksAsItems(filter: (fm: Record<string, unknown>) => boolean): IndexIt
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
+// Our own works as they appear in the library: under the type each would have
+// there, marked as ours, linking to their one home under Works.
+const LIBRARY_TYPE_LABELS: Record<LibraryType, string> = { reports: 'Report', declarations: 'Declaration' };
+
+function worksInLibrary(type?: LibraryType): IndexItem[] {
+  const items: IndexItem[] = [];
+  for (const w of allWorks()) {
+    const fm = w.frontmatter;
+    const t = libraryTypeOf(fm);
+    if (!t || !isListed(fm) || (type && t !== type)) continue;
+    const year = String(fm.publishedAt ?? fm.created ?? '').slice(0, 4);
+    items.push({
+      url: `${urlPrefixOf('works')}/${w.slug}`,
+      slug: w.slug,
+      title: typeof fm.title === 'string' && fm.title ? fm.title : w.slug,
+      summary: typeof fm.summary === 'string' ? fm.summary : undefined,
+      typeLabel: LIBRARY_TYPE_LABELS[t],
+      ours: true,
+      published: /^\d{4}$/.test(year) ? year : undefined,
+    });
+  }
+  return items;
+}
+
+// A library type's own listing: its records, and our works of that type. Every
+// row on the page is of that type, so no row carries the type label; ours keep
+// the mark that says they are ours.
+function libraryTypeIndex(name: LibraryType, title: string, description: string): IndexData {
+  const index = listFolderAsIndex(folderOf(name), urlPrefixOf(name), title, description);
+  const ours = worksInLibrary(name).map(w => ({ ...w, typeLabel: undefined }));
+  return { ...index, items: [...index.items, ...ours].sort((a, b) => a.title.localeCompare(b.title)) };
+}
+
 // /resources/works - the manifesto and the reports.
 export function getWorksIndex(): IndexData {
   return { title: 'Works', description: 'Our own heavy pieces: the manifesto and the reports.', items: worksAsItems(() => true) };
@@ -286,6 +323,7 @@ const LIBRARY_READING: { name: CollectionName; label: string }[] = [
   { name: 'books', label: 'Book' },
   { name: 'papers', label: 'Paper' },
   { name: 'reports', label: 'Report' },
+  { name: 'declarations', label: 'Declaration' },
   { name: 'articles', label: 'Article' },
   { name: 'standards', label: 'Standard' },
 ];
@@ -362,10 +400,12 @@ export function getLibraryReadingIndex(): IndexData {
       });
     }
   }
+  // Our own works, beside other people's.
+  items.push(...worksInLibrary());
   items.sort((a, b) => a.title.localeCompare(b.title));
   return {
     title: 'All library entries',
-    description: 'Books, papers, articles, and standards in the Co-Goods library.',
+    description: 'Books, papers, reports, declarations, articles and standards in the Co-Goods library, with our own works among them.',
     items,
   };
 }
@@ -455,11 +495,12 @@ export function getUmbrellaIndex(
         name,
         title: 'Library',
         description:
-          'Bibliographic items - books, papers, reports, articles, standards, and publications.',
+          'Bibliographic items - books, papers, reports, declarations, articles, standards, and publications.',
         sections: [
           { heading: 'Books', url: urlPrefixOf('books'), description: 'Books in the Co-Goods library.' },
           { heading: 'Papers', url: urlPrefixOf('papers'), description: 'Papers in the Co-Goods library.' },
           { heading: 'Reports', url: urlPrefixOf('reports'), description: 'Reports, white papers and guidelines issued by organisations.' },
+          { heading: 'Declarations', url: urlPrefixOf('declarations'), description: 'Manifestos, declarations, charters and open letters.' },
           { heading: 'Articles', url: urlPrefixOf('articles'), description: 'Magazine, web, and other non-academic articles.' },
           { heading: 'Standards', url: urlPrefixOf('standards'), description: 'Standards and specifications we reference.' },
           { heading: 'Publications', url: urlPrefixOf('publications'), description: 'Journals and channels carrying library items.' },
