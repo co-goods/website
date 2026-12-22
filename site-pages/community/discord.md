@@ -73,6 +73,7 @@ The content channels follow the website's sections: Journal, Resources, Research
 - **🧪 | research-committee** - methods, what to study, the epistemic chain.
 - **🧭 | implementation-committee** - testing hypotheses in practice; DePalma Workshop first.
 - **🏛️ | governance-committee** - how Co-Goods decides: the model's architecture, the protocol, licensing, IP, the roadmap, how committees work.
+- **🔀 | cross-committee** - what involves more than one committee, one post per thing, so the discussion is in one place. Members of any committee post.
 
 To join a committee, reply to its seat notice in `#help-wanted`.
 
