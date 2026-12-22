@@ -1,7 +1,7 @@
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import type { OverlaySlots } from '@/lib/overlays';
-import { CollectionRefList, DraftBanner, ExampleBanner, RelevanceSection, TagList } from './atoms';
+import { DraftBanner, ExampleBanner, LibraryWorksSection, RelevanceSection, TagList } from './atoms';
 import { siteConfig } from '@/site.config';
 import { rolesOf, ROLE_LABELS } from '@/lib/content/roles';
 
@@ -121,13 +121,9 @@ export default function PersonProfile({ segments, frontmatter, html, toc, overla
 
           <TagList tags={frontmatter.tags} />
 
-          <div className="mt-2 space-y-1">
-            <CollectionRefList
-              label="Sources by author"
-              collection="library"
-              slugs={frontmatter.sources_by_author}
-            />
-          </div>
+          {/* Found from the library items that name this person, not from a list kept
+              on the person's own record. */}
+          <LibraryWorksSection slug={segments[segments.length - 1] || ''} />
 
           {keyPubs.length > 0 && (
             <section className="mt-8">

@@ -104,6 +104,26 @@ export function libraryWorksByAuthor(slug: string): ResolvedRef[] {
   return libraryWorksWhere(data => Array.isArray(data.authors) && data.authors.includes(slug));
 }
 
+// Every library work that points at this slug, with the part the slug plays in
+// it. One list for a person's or an organisation's page, so a work the same
+// organisation wrote and published appears once, with both roles.
+export type LibraryRole = 'author' | 'publisher';
+export interface LibraryWork extends ResolvedRef { roles: LibraryRole[] }
+
+export function libraryWorksFor(slug: string): LibraryWork[] {
+  const byUrl = new Map<string, LibraryWork>();
+  const add = (refs: ResolvedRef[], role: LibraryRole) => {
+    for (const ref of refs) {
+      const work = byUrl.get(ref.url) ?? { ...ref, roles: [] };
+      work.roles.push(role);
+      byUrl.set(ref.url, work);
+    }
+  };
+  add(libraryWorksByAuthor(slug), 'author');
+  add(libraryWorksByPublisher(slug), 'publisher');
+  return [...byUrl.values()].sort((a, b) => a.label.localeCompare(b.label));
+}
+
 function libraryWorksWhere(match: (data: Record<string, unknown>) => boolean): ResolvedRef[] {
   const out: ResolvedRef[] = [];
   for (const name of LIBRARY_WORK_COLLECTIONS) {
