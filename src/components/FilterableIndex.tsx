@@ -21,20 +21,52 @@ interface FilterableIndexProps {
   defaultFilter?: Filter;
 }
 
+const ALL_TYPES = 'all';
+const TYPE_ORDER = ['Book', 'Paper', 'Report', 'Article', 'Standard'];
+const typeKey = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
+
+const PILL = 'rounded-full border px-3 py-1 text-sm font-medium transition-colors';
+const PILL_ON = 'border-indigo-600 bg-indigo-600 text-white';
+const PILL_OFF = 'border-gray-300 bg-white text-gray-700 hover:border-gray-400';
+
 /**
  * Client-side filtered list. Every item is rendered into the DOM regardless of
- * the active filter (so the full set is crawlable and visible without JS); the
- * filter only toggles row visibility. The active filter is mirrored to a
- * `?filter=` query param via the History API for shareable views.
+ * the active filters (so the full set is crawlable and visible without JS); the
+ * filters only toggle row visibility. Two filters combine: the rating
+ * (Featured / All / Cited) and, when the list holds more than one type, the
+ * type (Book, Paper, Report, ...). Both are mirrored to query params
+ * (`?filter=`, `?type=`) via the History API for shareable views.
+ *
+ * The type row is an interim step: how the library is filtered and sorted is
+ * to be reviewed as a pattern in the design pass.
  */
 export default function FilterableIndex({ items, defaultFilter = 'featured' }: FilterableIndexProps) {
   const [filter, setFilter] = useState<Filter>(defaultFilter);
+  const [type, setType] = useState<string>(ALL_TYPES);
+
+  // The types present in this list, in the library's own order; a type not in
+  // that order comes last, as it first appears.
+  const present = [...new Set(items.map(i => i.typeLabel).filter((t): t is string => !!t))];
+  const rank = (t: string) => { const i = TYPE_ORDER.indexOf(t); return i === -1 ? TYPE_ORDER.length : i; };
+  const types = present.map((t, i) => ({ t, i })).sort((a, b) => rank(a.t) - rank(b.t) || a.i - b.i).map(x => x.t);
+  const showTypes = types.length > 1;
 
   // Seed from the URL on mount, so a shared `?filter=` link opens in that view.
   useEffect(() => {
-    const param = new URLSearchParams(window.location.search).get('filter');
+    const params = new URLSearchParams(window.location.search);
+    const param = params.get('filter');
     if (isFilter(param)) setFilter(param);
+    const typeParam = params.get('type');
+    if (typeParam) setType(typeParam);
   }, []);
+
+  function selectType(next: string) {
+    setType(next);
+    const url = new URL(window.location.href);
+    if (next === ALL_TYPES) url.searchParams.delete('type');
+    else url.searchParams.set('type', next);
+    window.history.replaceState(null, '', url);
+  }
 
   function select(next: Filter) {
     setFilter(next);
@@ -44,16 +76,24 @@ export default function FilterableIndex({ items, defaultFilter = 'featured' }: F
     window.history.replaceState(null, '', url);
   }
 
-  const counts = Object.fromEntries(
-    FILTERS.map(f => [f.key, items.filter(f.test).length]),
-  ) as Record<Filter, number>;
+  // An unknown `?type=` (a type this list does not hold) is read as all types.
+  const activeType = showTypes && types.some(t => typeKey(t) === type) ? type : ALL_TYPES;
+  const typeTest = (i: IndexItem) => activeType === ALL_TYPES || (!!i.typeLabel && typeKey(i.typeLabel) === activeType);
+  const ratingTest = FILTERS.find(f => f.key === filter)!.test;
 
-  const activeTest = FILTERS.find(f => f.key === filter)!.test;
+  // Each row's counts are taken within the other row's choice, so a pill says
+  // how many entries pressing it would show.
+  const counts = Object.fromEntries(
+    FILTERS.map(f => [f.key, items.filter(i => f.test(i) && typeTest(i)).length]),
+  ) as Record<Filter, number>;
+  const rated = items.filter(ratingTest);
+
+  const activeTest = (i: IndexItem) => ratingTest(i) && typeTest(i);
   const visibleCount = items.filter(activeTest).length;
 
   return (
     <div>
-      <div role="group" aria-label="Filter library entries" className="not-prose mb-6 flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter library entries" className={`not-prose flex flex-wrap gap-2 ${showTypes ? 'mb-3' : 'mb-6'}`}>
         {FILTERS.map(f => {
           const active = f.key === filter;
           return (
@@ -62,11 +102,7 @@ export default function FilterableIndex({ items, defaultFilter = 'featured' }: F
               type="button"
               onClick={() => select(f.key)}
               aria-pressed={active}
-              className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
-                active
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
-              }`}
+              className={`${PILL} ${active ? PILL_ON : PILL_OFF}`}
             >
               {f.label}
               <span className={`ml-1.5 text-xs ${active ? 'text-indigo-100' : 'text-gray-400'}`}>
@@ -76,6 +112,27 @@ export default function FilterableIndex({ items, defaultFilter = 'featured' }: F
           );
         })}
       </div>
+
+      {showTypes && (
+        <div role="group" aria-label="Filter library entries by type" className="not-prose mb-6 flex flex-wrap gap-2">
+          {[{ key: ALL_TYPES, label: 'All types', count: rated.length },
+            ...types.map(t => ({ key: typeKey(t), label: t, count: rated.filter(i => i.typeLabel === t).length }))].map(t => {
+            const active = t.key === activeType;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => selectType(t.key)}
+                aria-pressed={active}
+                className={`${PILL} ${active ? PILL_ON : PILL_OFF}`}
+              >
+                {t.label}
+                <span className={`ml-1.5 text-xs ${active ? 'text-indigo-100' : 'text-gray-400'}`}>{t.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {visibleCount === 0 ? (
         <p className="text-sm text-gray-500 italic">No entries match this filter yet.</p>
