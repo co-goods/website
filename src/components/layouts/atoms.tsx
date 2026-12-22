@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { resolveRef, resolveAuthorRef, resolveQualifiedRef, ResolvedRef } from '@/lib/content/refs';
+import { libraryWorksFor, resolveRef, resolveAuthorRef, resolveQualifiedRef, ResolvedRef } from '@/lib/content/refs';
 import { CollectionName } from '@/lib/content/collections';
 import { allTags } from '@/lib/content/glossary';
 import LicenseBadge from '@/components/LicenseBadge';
@@ -111,6 +111,31 @@ export function AuthorList({ label = 'Authors', slugs }: { label?: string; slugs
   if (!Array.isArray(slugs) || slugs.length === 0) return null;
   const refs = slugs.map((s) => resolveAuthorRef(String(s)));
   return <RefRow label={label} refs={refs} />;
+}
+
+// ---------- LibraryWorksSection ----------
+
+// The library works that credit a person or an organisation, found from the
+// works themselves (their `authors:` and `publisher:`), with the role beside
+// each. Shown on person and organisation pages.
+const LIBRARY_ROLE_LABELS: Record<string, string> = { author: 'author', publisher: 'publisher' };
+
+export function LibraryWorksSection({ slug }: { slug: string }) {
+  const works = slug ? libraryWorksFor(slug) : [];
+  if (works.length === 0) return null;
+  return (
+    <section className="not-prose mt-8">
+      <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-2">In the library</h2>
+      <ul className="list-disc pl-5 space-y-1 text-gray-800">
+        {works.map((w) => (
+          <li key={w.url}>
+            <Link href={w.url} className="text-indigo-700 hover:underline">{w.label}</Link>
+            <span className="ml-2 text-sm text-gray-500">{w.roles.map(r => LIBRARY_ROLE_LABELS[r]).join(', ')}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 // ---------- SourceList ----------

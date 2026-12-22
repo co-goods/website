@@ -1,9 +1,7 @@
-import Link from 'next/link';
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import type { OverlaySlots } from '@/lib/overlays';
-import { DraftBanner, ExampleBanner, PeopleList, RelevanceSection, TagList } from './atoms';
-import { libraryWorksByAuthor, libraryWorksByPublisher } from '@/lib/content/refs';
+import { DraftBanner, ExampleBanner, LibraryWorksSection, PeopleList, RelevanceSection, TagList } from './atoms';
 
 interface OrganizationProfileProps {
   segments: string[];
@@ -46,10 +44,6 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
   const founded = frontmatter.founded != null && String(frontmatter.founded).trim() ? String(frontmatter.founded) : null;
   const website = typeof frontmatter.website === 'string' && frontmatter.website ? frontmatter.website : null;
 
-  // Works in the library that name this organisation as their publisher.
-  const published = roles.includes('publisher') ? libraryWorksByPublisher(slug) : [];
-  // Works in the library that credit this organisation as their author.
-  const authored = libraryWorksByAuthor(slug);
 
   return (
     <ArticleShell collection="organizations" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
@@ -90,35 +84,7 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
           <PeopleList label="People" slugs={frontmatter.people} />
           <TagList tags={frontmatter.tags} />
 
-          {authored.length > 0 && (
-            <section className="not-prose mt-8">
-              <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-2">
-                Author of, in the library
-              </h2>
-              <ul className="list-disc pl-5 space-y-1 text-gray-800">
-                {authored.map((w) => (
-                  <li key={w.url}>
-                    <Link href={w.url} className="text-indigo-700 hover:underline">{w.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {published.length > 0 && (
-            <section className="not-prose mt-8">
-              <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-2">
-                Published in the library
-              </h2>
-              <ul className="list-disc pl-5 space-y-1 text-gray-800">
-                {published.map((w) => (
-                  <li key={w.url}>
-                    <Link href={w.url} className="text-indigo-700 hover:underline">{w.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <LibraryWorksSection slug={slug} />
         </>
       }
     >
