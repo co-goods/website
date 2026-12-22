@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { resolveRef, resolveQualifiedRef, ResolvedRef } from '@/lib/content/refs';
+import { resolveRef, resolveAuthorRef, resolveQualifiedRef, ResolvedRef } from '@/lib/content/refs';
 import { CollectionName } from '@/lib/content/collections';
 import { allTags } from '@/lib/content/glossary';
 import LicenseBadge from '@/components/LicenseBadge';
@@ -103,6 +103,14 @@ export function PeopleList({
   return (
     <RefRow label={label} refs={refs} />
   );
+}
+
+// Authors of a library item: each slug is a person or, when the work credits
+// an organisation as its author, an organisation.
+export function AuthorList({ label = 'Authors', slugs }: { label?: string; slugs?: unknown }) {
+  if (!Array.isArray(slugs) || slugs.length === 0) return null;
+  const refs = slugs.map((s) => resolveAuthorRef(String(s)));
+  return <RefRow label={label} refs={refs} />;
 }
 
 // ---------- SourceList ----------

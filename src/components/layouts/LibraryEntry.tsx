@@ -5,6 +5,7 @@ import LicenseBadge from '@/components/LicenseBadge';
 import { resolvePublisherRef } from '@/lib/content/refs';
 import type { OverlaySlots } from '@/lib/overlays';
 import {
+  AuthorList,
   DraftBanner,
   ExampleBanner,
   PeopleList,
@@ -30,6 +31,7 @@ interface LibraryEntryProps {
 const KNOWN_TYPES: Record<string, string> = {
   book: 'Book',
   paper: 'Paper',
+  report: 'Report',
   standard: 'Standard',
   podcast: 'Podcast',
   'podcast-episode': 'Podcast episode',
@@ -54,6 +56,36 @@ function Badge({ children, tone }: { children: React.ReactNode; tone: BadgeTone 
       {children}
     </span>
   );
+}
+
+// `identifiers:` is a list of { type, value } pairs. The known types link to
+// their resolver; any other type (an issuer's own reference, say) is shown as
+// text under its own name.
+const IDENTIFIER_TYPES: Record<string, { label: string; href?: (v: string) => string }> = {
+  doi: { label: 'DOI', href: v => `https://doi.org/${v.replace(/^https?:\/\/(dx\.)?doi\.org\//, '')}` },
+  isbn: { label: 'ISBN' },
+  issn: { label: 'ISSN', href: v => `https://portal.issn.org/resource/ISSN/${v}` },
+  arxiv: { label: 'arXiv', href: v => `https://arxiv.org/abs/${v.replace(/^arxiv:/i, '')}` },
+  handle: { label: 'Handle', href: v => `https://hdl.handle.net/${v.replace(/^https?:\/\/hdl\.handle\.net\//, '')}` },
+  'publisher-reference': { label: 'Publisher reference' },
+};
+
+interface Identifier { label: string; value: string; href?: string }
+
+function readIdentifiers(raw: unknown): Identifier[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Identifier[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const { type, value } = item as Record<string, unknown>;
+    if (typeof type !== 'string' || !type.trim() || value == null) continue;
+    const v = String(value).trim();
+    if (!v) continue;
+    const known = IDENTIFIER_TYPES[type.trim().toLowerCase()];
+    const label = known?.label ?? type.trim().charAt(0).toUpperCase() + type.trim().slice(1).replace(/-/g, ' ');
+    out.push({ label, value: v, href: known?.href?.(v) });
+  }
+  return out;
 }
 
 function MetaRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -86,6 +118,7 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
   const publisherRef = publisher ? resolvePublisherRef(publisher) : null;
   const year = frontmatter.year != null ? String(frontmatter.year) : null;
   const isbn = typeof frontmatter.isbn === 'string' ? frontmatter.isbn : null;
+  const identifiers = readIdentifiers(frontmatter.identifiers);
   const url = typeof frontmatter.url === 'string' ? frontmatter.url : null;
   const serial = typeof frontmatter.serial === 'string' ? frontmatter.serial : null;
   const lang = typeof frontmatter.language === 'string' ? frontmatter.language : null;
@@ -123,7 +156,7 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
             {openAccess && <Badge tone="peer">Open access</Badge>}
           </div>
 
-          <PeopleList label="Authors" slugs={frontmatter.authors} />
+          <AuthorList slugs={frontmatter.authors} />
 
           <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
@@ -138,6 +171,15 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
               </MetaRow>
             )}
             {isbn && <MetaRow label="ISBN">{isbn}</MetaRow>}
+            {identifiers.map((id, i) => (
+              <MetaRow key={`${id.label}-${i}`} label={id.label}>
+                {id.href ? (
+                  <a href={id.href} target="_blank" rel="noopener noreferrer" className="text-indigo-700 hover:underline break-all">{id.value}</a>
+                ) : (
+                  id.value
+                )}
+              </MetaRow>
+            ))}
             {workLicense && (
               <MetaRow label="License">
                 <LicenseBadge spdx={workLicense} />

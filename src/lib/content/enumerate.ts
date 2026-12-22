@@ -41,7 +41,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
     }
   }
   if (isCollectionEnabled('books') || isCollectionEnabled('papers') ||
-      isCollectionEnabled('publications') ||
+      isCollectionEnabled('reports') || isCollectionEnabled('publications') ||
       isCollectionEnabled('standards') || isCollectionEnabled('articles')) {
     params.push({ slug: ['resources', 'library'] });
   }
@@ -50,7 +50,7 @@ export function enumerateAllParams(): { slug: string[] }[] {
   const bareSlugCollections: CollectionName[] = [
     'wiki', 'journal',
     'observations', 'insights', 'hypotheses',
-    'books', 'papers', 'publications', 'standards', 'articles',
+    'books', 'papers', 'reports', 'publications', 'standards', 'articles',
     'contributing', 'guides', 'conventions', 'schemas', 'licensing',
     'people', 'organizations',
   ];
