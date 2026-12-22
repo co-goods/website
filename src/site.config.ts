@@ -34,6 +34,7 @@ export const enabledCollections = {
   // Per-entity library collections (under /resources/library/)
   books: false,
   papers: false,
+  reports: false,
   publications: false,
   standards: false,
   articles: false,

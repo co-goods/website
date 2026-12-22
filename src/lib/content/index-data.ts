@@ -149,6 +149,8 @@ export function getCollectionIndex(name: string, subPath: string[]): IndexData {
       return listFolderAsIndex(folderOf('books'), urlPrefixOf('books'), 'Books');
     case 'papers':
       return listFolderAsIndex(folderOf('papers'), urlPrefixOf('papers'), 'Papers');
+    case 'reports':
+      return listFolderAsIndex(folderOf('reports'), urlPrefixOf('reports'), 'Reports', 'Reports, white papers, working papers and guidelines issued by organisations.');
     case 'publications':
       return listFolderAsIndex(folderOf('publications'), urlPrefixOf('publications'), 'Publications');
     case 'standards':
@@ -238,15 +240,17 @@ export function getResearchReportsIndex(): IndexData {
 // ---------- Derived views ----------
 
 // /research/authors - people with the `author` role (their works are in the
-// library); /people lists team members
+// library), and organisations with it: a work can credit an organisation as its
+// author. /people lists team members.
 export function getResearchAuthorsIndex(): IndexData {
-  return listFolderAsIndex(
-    folderOf('people'),
-    urlPrefixOf('people'),
-    'Authors',
-    'Cited and external authors referenced in Co-Goods research.',
-    fm => hasRole(fm, 'author'),
-  );
+  const description = 'Cited and external authors referenced in Co-Goods research.';
+  const isAuthor = (fm: Record<string, unknown>) => hasRole(fm, 'author');
+  const people = listFolderAsIndex(folderOf('people'), urlPrefixOf('people'), 'Authors', description, isAuthor);
+  const organisations = listFolderAsIndex(folderOf('organizations'), urlPrefixOf('organizations'), 'Authors', description, isAuthor);
+  return {
+    ...people,
+    items: [...people.items, ...organisations.items].sort((a, b) => a.title.localeCompare(b.title)),
+  };
 }
 
 // /resources/library/publishers - organisations with the `publisher` role
@@ -266,10 +270,11 @@ export function getResearchSourcesIndex(): IndexData {
   const cited = (fm: Record<string, unknown>) => fm['is-cited'] === true;
   const books = listFolderAsIndex(folderOf('books'), urlPrefixOf('books'), '', '', cited);
   const papers = listFolderAsIndex(folderOf('papers'), urlPrefixOf('papers'), '', '', cited);
+  const reports = listFolderAsIndex(folderOf('reports'), urlPrefixOf('reports'), '', '', cited);
   return {
     title: 'Sources',
     description: 'Cited sources used in Co-Goods research.',
-    items: [...books.items, ...papers.items],
+    items: [...books.items, ...papers.items, ...reports.items],
   };
 }
 
@@ -280,6 +285,7 @@ export function getResearchSourcesIndex(): IndexData {
 const LIBRARY_READING: { name: CollectionName; label: string }[] = [
   { name: 'books', label: 'Book' },
   { name: 'papers', label: 'Paper' },
+  { name: 'reports', label: 'Report' },
   { name: 'articles', label: 'Article' },
   { name: 'standards', label: 'Standard' },
 ];
@@ -303,6 +309,15 @@ function displayName(collection: CollectionName, slug: string): string {
   return humanizeSlug(slug);
 }
 
+// An author slug names a person or, for a work an organisation wrote, an
+// organisation (people first, as in resolveAuthorRef).
+function authorName(slug: string): string {
+  for (const name of ['people', 'organizations'] as const) {
+    if (fs.existsSync(path.join(CONTENT_ROOT, folderOf(name), `${slug}.md`))) return displayName(name, slug);
+  }
+  return humanizeSlug(slug);
+}
+
 export function getLibraryReadingIndex(): IndexData {
   const items: IndexItem[] = [];
   for (const { name, label } of LIBRARY_READING) {
@@ -318,7 +333,7 @@ export function getLibraryReadingIndex(): IndexData {
 
       const authors = (Array.isArray(fm.authors) ? fm.authors : [])
         .filter((a): a is string => typeof a === 'string')
-        .map(a => displayName('people', a));
+        .map(a => authorName(a));
 
       // Prefer the journal/publication; fall back to the publisher for books.
       const venue =
@@ -440,10 +455,11 @@ export function getUmbrellaIndex(
         name,
         title: 'Library',
         description:
-          'Bibliographic items - books, papers, articles, standards, and publications.',
+          'Bibliographic items - books, papers, reports, articles, standards, and publications.',
         sections: [
           { heading: 'Books', url: urlPrefixOf('books'), description: 'Books in the Co-Goods library.' },
           { heading: 'Papers', url: urlPrefixOf('papers'), description: 'Papers in the Co-Goods library.' },
+          { heading: 'Reports', url: urlPrefixOf('reports'), description: 'Reports, white papers and guidelines issued by organisations.' },
           { heading: 'Articles', url: urlPrefixOf('articles'), description: 'Magazine, web, and other non-academic articles.' },
           { heading: 'Standards', url: urlPrefixOf('standards'), description: 'Standards and specifications we reference.' },
           { heading: 'Publications', url: urlPrefixOf('publications'), description: 'Journals and channels carrying library items.' },

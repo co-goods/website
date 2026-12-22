@@ -86,21 +86,32 @@ for (const file of under('resources/glossary')) {
 // ---- entity indexes ----
 const slugsIn = dir => new Set(under(dir).map(f => slugOf(f, parsed.get(f).data)));
 const peopleSlugs = slugsIn('people');
-const publisherSlugs = new Set([...slugsIn('organizations'), ...peopleSlugs]);
+const organisationSlugs = slugsIn('organizations');
+const publisherSlugs = new Set([...organisationSlugs, ...peopleSlugs]);
+// A library item can credit an organisation as its author.
+const libraryAuthorSlugs = new Set([...peopleSlugs, ...organisationSlugs]);
 const publicationSlugs = slugsIn('resources/library/publications');
 const libraryWorkSlugs = new Set([
   ...slugsIn('resources/library/books'),
   ...slugsIn('resources/library/papers'),
+  ...slugsIn('resources/library/reports'),
   ...slugsIn('resources/library/articles'),
   ...slugsIn('resources/library/standards'),
 ]);
 
 // ---- structure: references that must resolve (errors) ----
+// Author and publisher fields look a slug up in both folders, so a slug in both
+// would be ambiguous.
+for (const slug of peopleSlugs) {
+  if (organisationSlugs.has(slug)) errors.push(`people/${slug}.md and organizations/${slug}.md: the same slug is used for a person and an organisation`);
+}
 const records = [...parsed.keys()].filter(f => !rel(f).startsWith('resources/glossary') && !rel(f).startsWith('docs'));
 for (const file of records) {
   const { data } = parsed.get(file);
   for (const [field, set, label] of [
-    ['authors', peopleSlugs, 'person'],
+    rel(file).startsWith('resources/library/')
+      ? ['authors', libraryAuthorSlugs, 'person or organisation']
+      : ['authors', peopleSlugs, 'person'],
     ['sources_by_author', libraryWorkSlugs, 'library work'],
   ]) {
     for (const v of Array.isArray(data[field]) ? data[field] : []) {

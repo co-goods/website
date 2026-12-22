@@ -19,6 +19,7 @@ export type CollectionName =
   // Per-entity library collections (siblings under /resources/library/)
   | 'books'
   | 'papers'
+  | 'reports'
   | 'publications'
   | 'standards'
   | 'articles'
@@ -69,6 +70,9 @@ export const collections: Record<CollectionName, CollectionConfig> = {
   // /resources/library - per-entity sibling collections
   books:        { name: 'books',        folder: 'resources/library/books',        urlPrefix: '/resources/library/books',        resolver: 'bare-slug', layout: 'LibraryEntry' },
   papers:       { name: 'papers',       folder: 'resources/library/papers',       urlPrefix: '/resources/library/papers',       resolver: 'bare-slug', layout: 'LibraryEntry' },
+  // Documents an organisation issued itself (reports, white papers, working
+  // papers, guidelines) by others. Our own reports are works.
+  reports:      { name: 'reports',      folder: 'resources/library/reports',      urlPrefix: '/resources/library/reports',      resolver: 'bare-slug', layout: 'LibraryEntry' },
   publications: { name: 'publications', folder: 'resources/library/publications', urlPrefix: '/resources/library/publications', resolver: 'bare-slug', layout: 'LibraryEntry' },
   standards:    { name: 'standards',    folder: 'resources/library/standards',    urlPrefix: '/resources/library/standards',    resolver: 'bare-slug', layout: 'LibraryEntry' },
   articles:     { name: 'articles',     folder: 'resources/library/articles',     urlPrefix: '/resources/library/articles',     resolver: 'bare-slug', layout: 'LibraryEntry' },
