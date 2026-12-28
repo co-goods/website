@@ -1,6 +1,7 @@
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import type { OverlaySlots } from '@/lib/overlays';
+import { firstOfType } from '@/lib/content/fields';
 import { DraftBanner, ExampleBanner, LibraryWorksSection, PeopleList, RelevanceSection, TagList } from './atoms';
 
 interface OrganizationProfileProps {
@@ -28,7 +29,6 @@ function roleLabel(role: string): string {
 export default function OrganizationProfile({ segments, frontmatter, html, toc, overlay, editUrl, discord, relevanceHtml }: OrganizationProfileProps) {
   const slug = segments[segments.length - 1] || '';
   const name =
-    (typeof frontmatter.name === 'string' && frontmatter.name) ||
     (typeof frontmatter.title === 'string' && frontmatter.title) ||
     slug ||
     'Organisation';
@@ -42,7 +42,7 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
   const description = typeof frontmatter.description === 'string' ? frontmatter.description : null;
   const location = typeof frontmatter.location === 'string' && frontmatter.location ? frontmatter.location : null;
   const founded = frontmatter.founded != null && String(frontmatter.founded).trim() ? String(frontmatter.founded) : null;
-  const website = typeof frontmatter.website === 'string' && frontmatter.website ? frontmatter.website : null;
+  const website = firstOfType(frontmatter.contact, 'website') ?? null;
 
 
   return (
@@ -68,7 +68,7 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
               Also known as: {aliases.join(', ')}
             </p>
           )}
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           {description && <p className="not-prose text-lg text-gray-700 mb-6">{description}</p>}
 

@@ -4,6 +4,7 @@ import { readFrontmatter } from './content/reader.mjs';
 import { CONTENT_ROOT } from './content/paths';
 import { rolesOf } from './content/roles';
 import { isListed } from './content/visibility';
+import { firstOfType } from './content/fields';
 
 // People are markdown items in the content repo (content/people/<slug>.md).
 // This loads their frontmatter for listing surfaces like the Core Team grid -
@@ -38,12 +39,12 @@ export function loadPeople(): Person[] {
       const slug = str(data.slug) ?? file.replace(/\.md$/, '');
       return {
         slug,
-        name: str(data.name) ?? slug,
+        name: str(data.title) ?? slug,
         role: str(data.role),
-        bio: str(data.bio),
+        bio: str(data.description),
         roles: rolesOf(data),
-        github: str(data.github),
-        website: str(data.website),
+        github: firstOfType(data.contact, 'github'),
+        website: firstOfType(data.contact, 'website'),
         status: str(data.status),
       };
     });

@@ -50,7 +50,6 @@ export function GET() {
       if (!isListed(data)) continue;
       const title =
         (typeof data.title === 'string' && data.title.trim()) ||
-        (typeof data.name === 'string' && data.name.trim()) ||
         content.match(/^#\s+(.+)$/m)?.[1]?.trim() ||
         slug[slug.length - 1];
       const tags = Array.isArray(data.tags)
@@ -62,7 +61,7 @@ export function GET() {
         url,
         title: String(title),
         collection: resolved.kind === 'page' ? resolved.collection.name : undefined,
-        summary: typeof data.summary === 'string' ? data.summary : undefined,
+        summary: typeof data.description === 'string' ? data.description : undefined,
         tags,
         text: plainText(content).slice(0, 2000),
       });

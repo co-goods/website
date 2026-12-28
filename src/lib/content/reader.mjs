@@ -11,10 +11,127 @@ import matter from 'gray-matter';
  * @typedef {object} MarkdownFile
  * @property {Record<string, unknown>} frontmatter  The parsed YAML frontmatter.
  * @property {string} body                          The markdown below it.
+ * @property {boolean} legacy                       True when the file was written in the
+ *                                                  earlier shape and its fields were mapped.
  */
 
+// ---- The earlier frontmatter shape ----
+//
+// Files written before the templates restarted at 0.0.1 use other field
+// names. They are mapped here to the current names, so the rest of the site
+// reads one shape. This section goes when no such file is left.
+
+// Templates were named after one entry; they are now named after the collection.
+const LEGACY_TEMPLATES = {
+  person: 'people',
+  organization: 'organizations',
+  book: 'books',
+  paper: 'papers',
+  report: 'reports',
+  declaration: 'declarations',
+  article: 'articles',
+  standard: 'standards',
+  publication: 'publications',
+  observation: 'observations',
+  insight: 'insights',
+  hypothesis: 'hypotheses',
+  'glossary-item': 'glossary',
+  'wiki-article': 'wiki',
+  doc: 'docs',
+};
+
+// Earlier name, current name. The earlier field is dropped; a value already
+// under the current name wins.
+const LEGACY_RENAMES = [
+  ['name', 'title'],
+  ['summary', 'description'],
+  ['bio', 'description'],
+  ['publishedAt', 'published_at'],
+  ['issued', 'issued_at'],
+  ['example', 'is_example'],
+  ['listed', 'is_listed'],
+  ['tag', 'is_tag'],
+  ['topic', 'is_topic'],
+  ['is-featured', 'is_featured'],
+  ['open_access', 'is_open_access'],
+  ['peer_reviewed', 'is_peer_reviewed'],
+  ['validation-status', 'validation_status'],
+  ['test-design', 'test_design'],
+  ['year-of-observation', 'year_of_observation'],
+  ['language', 'work_language'],
+];
+
+const LEGACY_CONTACT_FIELDS = ['website', 'github', 'orcid', 'email'];
+const LEGACY_IDENTIFIER_FIELDS = ['isbn', 'doi'];
+
+const filled = v => v !== undefined && v !== null && !(typeof v === 'string' && !v.trim());
+
 /**
- * Split a markdown source into frontmatter and body.
+ * A file is in the earlier shape when it names its collection in a field of
+ * its own, or follows a template under its earlier name.
+ *
+ * @param {Record<string, unknown>} fm
+ */
+function isLegacy(fm) {
+  return 'collection' in fm || (typeof fm.template === 'string' && fm.template in LEGACY_TEMPLATES);
+}
+
+/**
+ * Map frontmatter in the earlier shape to the current field names.
+ * Returns a new object; the input is left as it was.
+ *
+ * @param {Record<string, unknown>} legacy
+ * @returns {Record<string, unknown>}
+ */
+function fromLegacy(legacy) {
+  const fm = { ...legacy };
+  const template = typeof fm.template === 'string' ? fm.template : '';
+
+  for (const [from, to] of LEGACY_RENAMES) {
+    if (!(from in fm)) continue;
+    if (!filled(fm[to])) fm[to] = fm[from];
+    delete fm[from];
+  }
+  if (template === 'publication' && 'publication_type' in fm) {
+    if (!filled(fm.kind)) fm.kind = fm.publication_type;
+    delete fm.publication_type;
+  }
+  if (template === 'standard' && 'version' in fm) {
+    fm.standard_version = fm.version;
+    delete fm.version;
+  }
+
+  // website, github, orcid, email -> contact: [{ type, value }]
+  const contact = Array.isArray(fm.contact) ? [...fm.contact] : [];
+  for (const type of LEGACY_CONTACT_FIELDS) {
+    if (filled(fm[type])) contact.push({ type, value: fm[type] });
+    delete fm[type];
+  }
+  if (contact.length) fm.contact = contact;
+
+  // isbn, doi -> identifiers: [{ type, value }], ahead of any already listed
+  const identifiers = [];
+  for (const type of LEGACY_IDENTIFIER_FIELDS) {
+    if (filled(fm[type])) identifiers.push({ type, value: fm[type] });
+    delete fm[type];
+  }
+  if (identifiers.length) fm.identifiers = [...identifiers, ...(Array.isArray(fm.identifiers) ? fm.identifiers : [])];
+
+  // coverImage -> image: { source }
+  if (filled(fm.coverImage) && !filled(fm.image)) fm.image = { source: fm.coverImage };
+  delete fm.coverImage;
+
+  // The third stage was called `entry` (and before that `published`).
+  if (fm.stage === 'entry' || fm.stage === 'published') fm.stage = 'reviewed';
+
+  if (template in LEGACY_TEMPLATES) fm.template = LEGACY_TEMPLATES[template];
+  delete fm.collection;
+  return fm;
+}
+
+/**
+ * Split a markdown source into frontmatter and body, with the frontmatter in
+ * the current shape whichever shape the file is written in.
  * Throws when the frontmatter is not valid YAML.
  *
  * @param {string} raw
@@ -22,7 +139,8 @@ import matter from 'gray-matter';
  */
 export function parseMarkdownFile(raw) {
   const { data, content } = matter(raw);
-  return { frontmatter: data, body: content };
+  const legacy = isLegacy(data);
+  return { frontmatter: legacy ? fromLegacy(data) : data, body: content, legacy };
 }
 
 /** @type {Map<string, { mtimeMs: number, file: MarkdownFile }>} */

@@ -35,10 +35,10 @@ export default function WikiArticle({ segments, frontmatter, html, toc, overlay,
         <>
           <FrontmatterMeta frontmatter={frontmatter} />
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
-          <Summary summary={frontmatter.summary} />
+          <Summary summary={frontmatter.description} />
           <TagList tags={frontmatter.tags} />
         </>
       }

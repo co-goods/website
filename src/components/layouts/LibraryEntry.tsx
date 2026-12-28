@@ -29,6 +29,13 @@ interface LibraryEntryProps {
 }
 
 const KNOWN_TYPES: Record<string, string> = {
+  books: 'Book',
+  papers: 'Paper',
+  reports: 'Report',
+  declarations: 'Declaration',
+  standards: 'Standard',
+  articles: 'Article',
+  publications: 'Publication',
   book: 'Book',
   paper: 'Paper',
   report: 'Report',
@@ -101,7 +108,6 @@ function MetaRow({ label, children }: { label: string; children: React.ReactNode
 export default function LibraryEntry({ segments, frontmatter, html, toc, overlay, editUrl, discord, relevanceHtml, keyPointsHtml }: LibraryEntryProps) {
   const title =
     (typeof frontmatter.title === 'string' && frontmatter.title) ||
-    (typeof frontmatter.name === 'string' && frontmatter.name) ||
     segments[segments.length - 1] ||
     'Library entry';
 
@@ -118,11 +124,10 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
   // else a legacy library publisher record.
   const publisherRef = publisher ? resolvePublisherRef(publisher) : null;
   const year = frontmatter.year != null ? String(frontmatter.year) : null;
-  const isbn = typeof frontmatter.isbn === 'string' ? frontmatter.isbn : null;
   const identifiers = readIdentifiers(frontmatter.identifiers);
   const url = typeof frontmatter.url === 'string' ? frontmatter.url : null;
   const serial = typeof frontmatter.serial === 'string' ? frontmatter.serial : null;
-  const lang = typeof frontmatter.language === 'string' ? frontmatter.language : null;
+  const lang = typeof frontmatter.work_language === 'string' ? frontmatter.work_language : null;
   const methodology = typeof frontmatter.methodology === 'string' ? frontmatter.methodology : null;
 
   const keyPoints = keyPointsHtml ?? [];
@@ -132,9 +137,9 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
   const workLicense = typeof frontmatter.work_license === 'string' ? frontmatter.work_license : null;
 
   const isCited = frontmatter['is-cited'] === true;
-  const isFeatured = frontmatter['is-featured'] === true;
-  const peerReviewed = frontmatter.peer_reviewed === true;
-  const openAccess = frontmatter.open_access === true;
+  const isFeatured = frontmatter.is_featured === true;
+  const peerReviewed = frontmatter.is_peer_reviewed === true;
+  const openAccess = frontmatter.is_open_access === true;
 
   return (
     <ArticleShell collection="library" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
@@ -147,7 +152,7 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
             {lang && <span>· {lang}</span>}
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
 
           <div className="not-prose flex flex-wrap gap-2 mb-4">
@@ -171,7 +176,6 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
                 )}
               </MetaRow>
             )}
-            {isbn && <MetaRow label="ISBN">{isbn}</MetaRow>}
             {identifiers.map((id, i) => (
               <MetaRow key={`${id.label}-${i}`} label={id.label}>
                 {id.href ? (

@@ -72,10 +72,10 @@ function load(): { bySlug: Map<string, GlossaryEntry>; byAlias: Map<string, stri
           : undefined;
         const entry: GlossaryEntry = {
           slug,
-          title: String(data.title || data.name || slug),
+          title: String(data.title || slug),
           type: data.type ? String(data.type) : undefined,
-          tag: data.tag === true,
-          topic: data.topic === true,
+          tag: data.is_tag === true,
+          topic: data.is_topic === true,
           aliases: Array.isArray(data.aliases) ? data.aliases.map(String) : [],
           relatedTerms: Array.isArray(rel.related_terms) ? rel.related_terms.map(String) : [],
           definition: typeof firstDef === 'string' ? firstDef : undefined,
