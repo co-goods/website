@@ -24,6 +24,10 @@ interface ContributeCalloutProps {
   discord?: string;
   heading?: string;
   body?: string;
+  // One slim line with the links, for pages read many in a row (the docs).
+  // Provisional, like its place at the foot of a docs page: to be settled in
+  // the design pass.
+  compact?: boolean;
 }
 
 export default function ContributeCallout({
@@ -31,12 +35,31 @@ export default function ContributeCallout({
   discord,
   heading,
   body,
+  compact,
 }: ContributeCalloutProps) {
   // Dual Discord links: always the server invite (works for anyone), plus the
   // page's specific channel when it differs (member-only - works once you're in).
   const joinHref = resolveDiscord('invite');
   const channelHref = discord ? resolveDiscord(discord) : undefined;
   const showChannel = !!channelHref && channelHref !== joinHref;
+
+  if (compact) {
+    return (
+      <p className="not-prose mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+        <span>{body ?? 'Co-Goods is developed in the open.'}</span>
+        {editUrl && (
+          <a href={editUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-indigo-700 hover:underline">
+            <FaGithub className="h-4 w-4" aria-hidden="true" />
+            Edit this page
+          </a>
+        )}
+        <a href={showChannel ? channelHref : joinHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-indigo-700 hover:underline">
+          <FaDiscord className="h-4 w-4" aria-hidden="true" />
+          Ask on Discord
+        </a>
+      </p>
+    );
+  }
 
   return (
     <aside className="not-prose mt-12 rounded-lg border border-indigo-200 bg-indigo-50 p-6">

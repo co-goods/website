@@ -203,21 +203,20 @@ function RefRow({ label, refs }: { label: string; refs: ResolvedRef[] }) {
 
 // ---------- FrontmatterMeta ----------
 
-// Compact metadata row for the article header: type, updated date, status.
+// Compact metadata row for the article header: when the piece was published.
+// When the entry was created and last changed is in the entry block at the
+// foot of the page.
 export function FrontmatterMeta({
   frontmatter,
 }: {
   frontmatter: Record<string, unknown>;
 }) {
-  const updated = typeof frontmatter.updated === 'string' ? frontmatter.updated.slice(0, 10) : null;
   const published = typeof frontmatter.published_at === 'string' ? frontmatter.published_at.slice(0, 10) : null;
-  // The collection label is already shown by ArticleShell's eyebrow; this line
-  // is just the date (the `type` field was retired in taxonomy v1).
-  if (!published && !updated) return null;
+  if (!published) return null;
 
   return (
     <div className="not-prose mb-3 flex flex-wrap items-baseline gap-x-3 text-xs uppercase tracking-wide text-gray-500">
-      {published ? <span>Published {published}</span> : <span>Updated {updated}</span>}
+      <span>Published {published}</span>
     </div>
   );
 }

@@ -2,7 +2,6 @@ import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import type { OverlaySlots } from '@/lib/overlays';
 import {
-  PeopleList,
   DraftBanner,
   ExampleBanner,
   FrontmatterMeta,
@@ -30,14 +29,13 @@ export default function WikiArticle({ segments, frontmatter, html, toc, overlay,
     'Wiki article';
 
   return (
-    <ArticleShell collection="wiki" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="wiki" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <FrontmatterMeta frontmatter={frontmatter} />
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
           <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
           <Summary summary={frontmatter.description} />
           <TagList tags={frontmatter.tags} />
         </>

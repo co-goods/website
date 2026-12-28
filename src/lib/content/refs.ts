@@ -66,8 +66,11 @@ export function publisherOrganizationPath(slug: string): string | null {
   if (!cfg) return null;
   const filepath = path.join(CONTENT_ROOT, cfg.folder, `${slug}.md`);
   if (!fs.existsSync(filepath)) return null;
+  // An organisation is a publisher when a library work names it as one. An
+  // entry in the earlier shape may also say so itself.
   const data = readFrontmatter(filepath);
-  return Array.isArray(data.roles) && data.roles.includes('publisher') ? filepath : null;
+  const stated = Array.isArray(data.roles) && data.roles.includes('publisher');
+  return stated || libraryWorksByPublisher(slug).length > 0 ? filepath : null;
 }
 
 export function resolvePublisherRef(slug: string): ResolvedRef {
@@ -128,6 +131,15 @@ export function libraryWorksFor(slug: string): LibraryWork[] {
   add(libraryWorksByAuthor(slug), 'author');
   add(libraryWorksByPublisher(slug), 'publisher');
   return [...byUrl.values()].sort((a, b) => a.label.localeCompare(b.label));
+}
+
+// The parts a person or an organisation plays in the library, found from the
+// works that name them. Nothing is kept on their own entry.
+export function libraryRolesOf(slug: string): LibraryRole[] {
+  const roles: LibraryRole[] = [];
+  if (libraryWorksByAuthor(slug).length > 0) roles.push('author');
+  if (libraryWorksByPublisher(slug).length > 0) roles.push('publisher');
+  return roles;
 }
 
 function libraryWorksWhere(match: (data: Record<string, unknown>) => boolean): ResolvedRef[] {
