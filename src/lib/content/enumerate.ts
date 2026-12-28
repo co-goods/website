@@ -9,7 +9,7 @@ import { publisherOrganizationPath } from './refs';
 import { allWorks } from './works';
 import { renamedMap, wantedMap } from './wanted';
 import { isRendered } from './visibility';
-import matter from 'gray-matter';
+import { readFrontmatter } from './reader.mjs';
 
 function listMdSlugs(folder: string): string[] {
   if (!folder) return [];
@@ -18,7 +18,7 @@ function listMdSlugs(folder: string): string[] {
   return fs.readdirSync(dir)
     .filter(f => f.endsWith('.md') && !f.startsWith('template-') && !f.startsWith('_') && f !== 'INDEX.md')
     // An unpublished record gets no page.
-    .filter(f => isRendered(matter(fs.readFileSync(path.join(dir, f), 'utf8')).data))
+    .filter(f => isRendered(readFrontmatter(path.join(dir, f))))
     .map(f => f.replace(/\.md$/, ''));
 }
 

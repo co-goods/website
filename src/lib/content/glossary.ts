@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readFrontmatter } from './reader.mjs';
 import { CONTENT_ROOT } from './paths';
 import { isListed, isRendered } from './visibility';
 
@@ -60,7 +60,7 @@ function load(): { bySlug: Map<string, GlossaryEntry>; byAlias: Map<string, stri
         const filepath = path.join(letterDir, file);
         let data: Record<string, unknown> = {};
         try {
-          data = matter(fs.readFileSync(filepath, 'utf8')).data;
+          data = readFrontmatter(filepath);
         } catch {
           continue;
         }

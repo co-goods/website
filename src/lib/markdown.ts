@@ -1,6 +1,5 @@
-import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readMarkdownFile } from './content/reader.mjs';
 import { remark } from 'remark';
 import html from 'remark-html';
 import gfm from 'remark-gfm';
@@ -96,8 +95,7 @@ function extractAndStripBodyTitle(body: string): { bodyTitle?: string; stripped:
 }
 
 export async function readAndRender(filepath: string): Promise<ParsedDoc> {
-  const raw = fs.readFileSync(filepath, 'utf8');
-  const { data, content } = matter(raw);
+  const { frontmatter: data, body: content } = readMarkdownFile(filepath);
   const { bodyTitle, stripped } = extractAndStripBodyTitle(content);
   // Library items link publishers to their library page (see LinkOptions).
   const libraryRoot = path.join(CONTENT_ROOT, 'resources', 'library') + path.sep;

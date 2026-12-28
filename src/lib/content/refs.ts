@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readFrontmatter } from './reader.mjs';
 import { CollectionName, collections, getCollection } from './collections';
 
 import { CONTENT_ROOT } from './paths';
@@ -14,8 +14,7 @@ export interface ResolvedRef {
 
 function readTitle(filepath: string, fallback: string): string {
   try {
-    const raw = fs.readFileSync(filepath, 'utf8');
-    const { data } = matter(raw);
+    const data = readFrontmatter(filepath);
     if (typeof data.title === 'string' && data.title.trim()) return data.title.trim();
     if (typeof data.name === 'string' && data.name.trim()) return data.name.trim();
   } catch {
@@ -68,7 +67,7 @@ export function publisherOrganizationPath(slug: string): string | null {
   if (!cfg) return null;
   const filepath = path.join(CONTENT_ROOT, cfg.folder, `${slug}.md`);
   if (!fs.existsSync(filepath)) return null;
-  const { data } = matter(fs.readFileSync(filepath, 'utf8'));
+  const data = readFrontmatter(filepath);
   return Array.isArray(data.roles) && data.roles.includes('publisher') ? filepath : null;
 }
 
@@ -142,7 +141,7 @@ function libraryWorksWhere(match: (data: Record<string, unknown>) => boolean): R
     for (const file of fs.readdirSync(dir)) {
       if (!file.endsWith('.md') || file.startsWith('_') || file.startsWith('template-') || file === 'INDEX.md') continue;
       const filepath = path.join(dir, file);
-      const { data } = matter(fs.readFileSync(filepath, 'utf8'));
+      const data = readFrontmatter(filepath);
       if (!match(data)) continue;
       const workSlug = file.replace(/\.md$/, '');
       out.push({ url: `${cfg.urlPrefix}/${workSlug}`, label: readTitle(filepath, workSlug), exists: true });

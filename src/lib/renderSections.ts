@@ -1,4 +1,3 @@
-import matter from 'gray-matter';
 import { parseSections } from './sectionParser';
 import { renderMarkdown } from './markdown';
 import { SECTION_SPECS } from '@/components/sections/registry';
@@ -25,10 +24,9 @@ export async function renderSectionBody(bodyMarkdown: string): Promise<string> {
 
 // Parse a custom page's markdown into sections and pre-render the markdown body
 // of each body-rich section to HTML (rendering is async; components are not).
-// Any leading frontmatter (title, layout, …) is stripped first.
-export async function renderPageSections(raw: string): Promise<RenderedSection[]> {
-  const { content } = matter(raw);
-  const parsed = parseSections(content, SECTION_SPECS);
+// Takes the page's body: the caller reads the file and splits off its frontmatter.
+export async function renderPageSections(body: string): Promise<RenderedSection[]> {
+  const parsed = parseSections(body, SECTION_SPECS);
   return Promise.all(
     parsed.map(async (section) => ({
       name: section.name,

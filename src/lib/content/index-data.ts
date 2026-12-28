@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readFrontmatter, readMarkdownFile } from './reader.mjs';
 import { collections, getCollection, CollectionName } from './collections';
 
 import { CONTENT_ROOT } from './paths';
@@ -45,8 +45,7 @@ function readMeta(filepath: string): {
   summary?: string;
   frontmatter: Record<string, unknown>;
 } {
-  const raw = fs.readFileSync(filepath, 'utf8');
-  const { data, content } = matter(raw);
+  const { frontmatter: data, body: content } = readMarkdownFile(filepath);
 
   let title: string;
   if (typeof data.title === 'string' && data.title.trim()) {
@@ -338,7 +337,7 @@ function humanizeSlug(slug: string): string {
 function displayName(collection: CollectionName, slug: string): string {
   const filepath = path.join(CONTENT_ROOT, folderOf(collection), `${slug}.md`);
   if (fs.existsSync(filepath)) {
-    const { data } = matter(fs.readFileSync(filepath, 'utf8'));
+    const data = readFrontmatter(filepath);
     const name =
       (typeof data.title === 'string' && data.title.trim()) ||
       (typeof data.name === 'string' && data.name.trim());
@@ -427,7 +426,7 @@ export function getResearchTagsIndex(): IndexData {
     for (const file of fs.readdirSync(dir)) {
       if (!file.endsWith('.md')) continue;
       try {
-        const { data } = matter(fs.readFileSync(path.join(dir, file), 'utf8'));
+        const data = readFrontmatter(path.join(dir, file));
         if (isListed(data) && Array.isArray(data.tags)) {
           for (const t of data.tags) {
             if (typeof t === 'string') usedTags.add(t);
