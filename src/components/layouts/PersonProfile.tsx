@@ -4,6 +4,7 @@ import type { OverlaySlots } from '@/lib/overlays';
 import { DraftBanner, ExampleBanner, LibraryWorksSection, RelevanceSection, TagList } from './atoms';
 import { siteConfig } from '@/site.config';
 import { rolesOf, ROLE_LABELS } from '@/lib/content/roles';
+import { typedValues } from '@/lib/content/fields';
 
 interface PersonProfileProps {
   segments: string[];
@@ -32,15 +33,13 @@ function RoleBadge({ role }: { role: string }) {
 
 function ContactLinks({ frontmatter }: { frontmatter: Record<string, unknown> }) {
   const items: { label: string; href: string }[] = [];
-  const website = typeof frontmatter.website === 'string' ? frontmatter.website : null;
-  const github = typeof frontmatter.github === 'string' ? frontmatter.github : null;
-  const orcid = typeof frontmatter.orcid === 'string' ? frontmatter.orcid : null;
-  const email = typeof frontmatter.email === 'string' ? frontmatter.email : null;
-
-  if (website) items.push({ label: 'Website', href: website });
-  if (github) items.push({ label: 'GitHub', href: github.startsWith('http') ? github : `https://github.com/${github}` });
-  if (orcid && /^[0-9-]+$/.test(orcid)) items.push({ label: 'ORCID', href: `https://orcid.org/${orcid}` });
-  if (email) items.push({ label: 'Email', href: `mailto:${email}` });
+  // `contact:` is a list of { type, value } pairs, shown in the order written.
+  for (const { type, value } of typedValues(frontmatter.contact)) {
+    if (type === 'website') items.push({ label: 'Website', href: value });
+    else if (type === 'github') items.push({ label: 'GitHub', href: value.startsWith('http') ? value : `https://github.com/${value}` });
+    else if (type === 'orcid' && /^[0-9-]+$/.test(value)) items.push({ label: 'ORCID', href: `https://orcid.org/${value}` });
+    else if (type === 'email') items.push({ label: 'Email', href: `mailto:${value}` });
+  }
 
   if (!items.length) return null;
   return (
@@ -66,14 +65,13 @@ function ContactLinks({ frontmatter }: { frontmatter: Record<string, unknown> })
 
 export default function PersonProfile({ segments, frontmatter, html, toc, overlay, editUrl, discord, relevanceHtml }: PersonProfileProps) {
   const name =
-    (typeof frontmatter.name === 'string' && frontmatter.name) ||
     (typeof frontmatter.title === 'string' && frontmatter.title) ||
     segments[segments.length - 1] ||
     'Person';
 
   const roles = rolesOf(frontmatter);
   const institution = typeof frontmatter.institution === 'string' ? frontmatter.institution : null;
-  const bio = typeof frontmatter.bio === 'string' ? frontmatter.bio : null;
+  const bio = typeof frontmatter.description === 'string' ? frontmatter.description : null;
   const expertise = Array.isArray(frontmatter.expertise) ? frontmatter.expertise : [];
   const keyPubs = Array.isArray(frontmatter.key_publications) ? frontmatter.key_publications : [];
   const aliases = Array.isArray(frontmatter.aliases) ? frontmatter.aliases.filter((a) => typeof a === 'string' && a) : [];
@@ -100,7 +98,7 @@ export default function PersonProfile({ segments, frontmatter, html, toc, overla
               Also known as: {aliases.join(', ')}
             </p>
           )}
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           {bio && <p className="not-prose text-lg text-gray-700 mb-6">{bio}</p>}
 

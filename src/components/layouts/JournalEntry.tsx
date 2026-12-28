@@ -32,12 +32,11 @@ export default function JournalEntry({ segments, frontmatter, html, toc, overlay
 
   const kind = typeof frontmatter.kind === 'string' ? KIND_LABELS[frontmatter.kind] ?? frontmatter.kind : 'Journal';
   const series = typeof frontmatter.series === 'string' && frontmatter.series.trim() ? frontmatter.series : null;
-  const published = typeof frontmatter.publishedAt === 'string' || frontmatter.publishedAt instanceof Date
-    ? String(frontmatter.publishedAt instanceof Date ? frontmatter.publishedAt.toISOString() : frontmatter.publishedAt).slice(0, 10)
+  const published = typeof frontmatter.published_at === 'string' || frontmatter.published_at instanceof Date
+    ? String(frontmatter.published_at instanceof Date ? frontmatter.published_at.toISOString() : frontmatter.published_at).slice(0, 10)
     : null;
-  const cover = typeof frontmatter.coverImage === 'string' && frontmatter.coverImage.trim()
-    ? frontmatter.coverImage
-    : null;
+  const image = frontmatter.image && typeof frontmatter.image === 'object' ? (frontmatter.image as Record<string, unknown>) : null;
+  const cover = image && typeof image.source === 'string' && image.source.trim() ? image.source : null;
 
   return (
     <ArticleShell collection="journal" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
@@ -49,13 +48,13 @@ export default function JournalEntry({ segments, frontmatter, html, toc, overlay
             {series && <span>· {series}</span>}
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover} alt="" className="not-prose w-full rounded mb-6" />
           )}
-          <Summary summary={frontmatter.summary} />
+          <Summary summary={frontmatter.description} />
           <PeopleList label="By" slugs={frontmatter.authors} />
           <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
           <TagList tags={frontmatter.tags} />

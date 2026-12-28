@@ -16,7 +16,6 @@ function readTitle(filepath: string, fallback: string): string {
   try {
     const data = readFrontmatter(filepath);
     if (typeof data.title === 'string' && data.title.trim()) return data.title.trim();
-    if (typeof data.name === 'string' && data.name.trim()) return data.name.trim();
   } catch {
     // fall through
   }

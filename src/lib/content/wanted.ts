@@ -91,7 +91,7 @@ export function wantedMap(): Map<string, Wanted> {
     }
     const from: WantedLink = {
       url,
-      title: String(data.title || data.name || url.split('/').pop()),
+      title: String(data.title || url.split('/').pop()),
     };
     const body = maskCode(content, () => '');
     let m: RegExpExecArray | null;
@@ -120,7 +120,7 @@ export function wantedMap(): Map<string, Wanted> {
     } catch {
       continue;
     }
-    const from: WantedLink = { url, title: String(data.title || data.name || url.split('/').pop()) };
+    const from: WantedLink = { url, title: String(data.title || url.split('/').pop()) };
     for (const s of Array.isArray(data.sources) ? data.sources : []) {
       if (typeof s !== 'string' || !/^[a-z0-9-]+$/.test(s.trim())) continue;
       const slug = s.trim();

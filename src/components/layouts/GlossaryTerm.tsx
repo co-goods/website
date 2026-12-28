@@ -203,7 +203,6 @@ function ComparisonBlock({
 
 export default async function GlossaryTerm({ segments, frontmatter, html, toc, overlay, editUrl, discord, facets, relevanceHtml }: GlossaryTermProps) {
   const name =
-    (typeof frontmatter.name === 'string' && frontmatter.name) ||
     (typeof frontmatter.title === 'string' && frontmatter.title) ||
     segments[segments.length - 1] ||
     'Term';
@@ -273,7 +272,7 @@ export default async function GlossaryTerm({ segments, frontmatter, html, toc, o
             Glossary entry
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-6">{name as string}</h1>
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 

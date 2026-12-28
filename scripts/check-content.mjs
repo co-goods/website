@@ -79,8 +79,8 @@ for (const file of under('resources/glossary')) {
   const slug = slugOf(file, data);
   conceptSlugs.add(slug);
   glossarySlugs.add(slug);
-  if (data.tag === true) tagOk.add(slug);
-  if (data.topic === true) topicOk.add(slug);
+  if (data.is_tag === true) tagOk.add(slug);
+  if (data.is_topic === true) topicOk.add(slug);
   if (statusOf(data) === 'archived') archivedConcepts.add(slug);
   for (const a of Array.isArray(data.aliases) ? data.aliases : []) conceptSlugs.add(aliasKey(String(a)));
 }

@@ -49,11 +49,11 @@ export default function HypothesisDetail({ segments, frontmatter, html, toc, ove
   // Reports whose `hypotheses:` list names this one.
   const testedIn = reportsTesting(segments[segments.length - 1] ?? '').map(w => w.slug);
 
-  const validation = typeof frontmatter['validation-status'] === 'string'
-    ? (frontmatter['validation-status'] as string)
+  const validation = typeof frontmatter.validation_status === 'string'
+    ? (frontmatter.validation_status as string)
     : null;
-  const testDesign = typeof frontmatter['test-design'] === 'string'
-    ? (frontmatter['test-design'] as string)
+  const testDesign = typeof frontmatter.test_design === 'string'
+    ? (frontmatter.test_design as string)
     : null;
 
   return (
@@ -70,9 +70,9 @@ export default function HypothesisDetail({ segments, frontmatter, html, toc, ove
             )}
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
-          <Summary summary={frontmatter.summary} />
+          <Summary summary={frontmatter.description} />
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
 

@@ -50,15 +50,12 @@ function readMeta(filepath: string): {
   let title: string;
   if (typeof data.title === 'string' && data.title.trim()) {
     title = data.title.trim();
-  } else if (typeof data.name === 'string' && data.name.trim()) {
-    title = data.name.trim();
   } else {
     const h1 = content.split('\n').find(l => l.startsWith('# '));
     title = h1 ? h1.replace(/^#\s+/, '').trim() : path.basename(filepath, '.md');
   }
 
   const summary =
-    (typeof data.summary === 'string' && data.summary) ||
     (typeof data.description === 'string' && data.description) ||
     undefined;
 
@@ -89,7 +86,7 @@ function listFolderAsIndex(
       slug,
       title: meta.title,
       summary: meta.summary,
-      isFeatured: meta.frontmatter['is-featured'] === true,
+      isFeatured: meta.frontmatter.is_featured === true,
       isCited: meta.frontmatter['is-cited'] === true,
     });
   }
@@ -191,7 +188,7 @@ export function getJournalIndex(): IndexData {
       const meta = readMeta(path.join(dir, file));
       const fm = meta.frontmatter;
       if (!isListed(fm)) continue;
-      const date = String(fm.publishedAt ?? fm.created ?? '').slice(0, 10);
+      const date = String(fm.published_at ?? fm.created ?? '').slice(0, 10);
       items.push({
         date,
         item: {
@@ -218,7 +215,7 @@ function worksAsItems(filter: (fm: Record<string, unknown>) => boolean): IndexIt
         url: `${urlPrefixOf('works')}/${w.slug}`,
         slug: w.slug,
         title: typeof fm.title === 'string' && fm.title ? fm.title : w.slug,
-        summary: typeof fm.summary === 'string' ? fm.summary : undefined,
+        summary: typeof fm.description === 'string' ? fm.description : undefined,
         typeLabel: typeof fm.kind === 'string' ? WORK_KIND_LABELS[fm.kind] ?? fm.kind : undefined,
       };
     })
@@ -235,12 +232,12 @@ function worksInLibrary(type?: LibraryType): IndexItem[] {
     const fm = w.frontmatter;
     const t = libraryTypeOf(fm);
     if (!t || !isListed(fm) || (type && t !== type)) continue;
-    const year = String(fm.publishedAt ?? fm.created ?? '').slice(0, 4);
+    const year = String(fm.published_at ?? fm.created ?? '').slice(0, 4);
     items.push({
       url: `${urlPrefixOf('works')}/${w.slug}`,
       slug: w.slug,
       title: typeof fm.title === 'string' && fm.title ? fm.title : w.slug,
-      summary: typeof fm.summary === 'string' ? fm.summary : undefined,
+      summary: typeof fm.description === 'string' ? fm.description : undefined,
       typeLabel: LIBRARY_TYPE_LABELS[t],
       ours: true,
       published: /^\d{4}$/.test(year) ? year : undefined,
@@ -338,9 +335,7 @@ function displayName(collection: CollectionName, slug: string): string {
   const filepath = path.join(CONTENT_ROOT, folderOf(collection), `${slug}.md`);
   if (fs.existsSync(filepath)) {
     const data = readFrontmatter(filepath);
-    const name =
-      (typeof data.title === 'string' && data.title.trim()) ||
-      (typeof data.name === 'string' && data.name.trim());
+    const name = typeof data.title === 'string' && data.title.trim();
     if (name) return name;
   }
   return humanizeSlug(slug);
@@ -390,7 +385,7 @@ export function getLibraryReadingIndex(): IndexData {
         slug,
         title: meta.title,
         summary: meta.summary,
-        isFeatured: fm['is-featured'] === true,
+        isFeatured: fm.is_featured === true,
         isCited: fm['is-cited'] === true,
         typeLabel: label,
         authors: authors.length ? authors : undefined,

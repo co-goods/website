@@ -43,7 +43,7 @@ export function DraftBanner({ stage, status }: { stage?: unknown; status?: unkno
 
 // ---------- ExampleBanner ----------
 
-// Items with `example: true` are template-exercise content, not claims of
+// Items with `is_example: true` are template-exercise content, not claims of
 // research-domain status. Useful while the seed content is dummy.
 export function ExampleBanner({ example }: { example?: unknown }) {
   if (example !== true) return null;
@@ -210,7 +210,7 @@ export function FrontmatterMeta({
   frontmatter: Record<string, unknown>;
 }) {
   const updated = typeof frontmatter.updated === 'string' ? frontmatter.updated.slice(0, 10) : null;
-  const published = typeof frontmatter.publishedAt === 'string' ? frontmatter.publishedAt.slice(0, 10) : null;
+  const published = typeof frontmatter.published_at === 'string' ? frontmatter.published_at.slice(0, 10) : null;
   // The collection label is already shown by ArticleShell's eyebrow; this line
   // is just the date (the `type` field was retired in taxonomy v1).
   if (!published && !updated) return null;

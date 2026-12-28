@@ -36,7 +36,6 @@ export interface RecordRef {
 
 function titleFrom(data: Record<string, unknown>, content: string, slug: string): string {
   if (typeof data.title === 'string' && data.title.trim()) return data.title.trim();
-  if (typeof data.name === 'string' && data.name.trim()) return data.name.trim();
   const h1 = content.split('\n').find(l => l.startsWith('# '));
   return h1 ? h1.replace(/^#\s+/, '').trim() : slug;
 }
@@ -59,7 +58,7 @@ function pushRecord(out: RecordRef[], name: CollectionName, filepath: string, ur
     url,
     slug,
     title: titleFrom(data, content, slug),
-    summary: typeof data.summary === 'string' ? data.summary : undefined,
+    summary: typeof data.description === 'string' ? data.description : undefined,
     collection: name,
     tags: strList(data.tags),
     topics: strList(data.topics),
@@ -198,7 +197,6 @@ function readTitle(filepath: string, fallback: string): string {
   try {
     const { frontmatter: data, body: content } = readMarkdownFile(filepath);
     if (typeof data.title === 'string' && data.title.trim()) return data.title.trim();
-    if (typeof data.name === 'string' && data.name.trim()) return data.name.trim();
     const h1 = content.split('\n').find(l => l.startsWith('# '));
     if (h1) return h1.replace(/^#\s+/, '').trim();
   } catch { /* fall through */ }

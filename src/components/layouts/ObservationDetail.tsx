@@ -28,7 +28,7 @@ export default function ObservationDetail({ segments, frontmatter, html, toc, ov
     segments[segments.length - 1] ||
     'Observation';
 
-  const year = frontmatter['year-of-observation'];
+  const year = frontmatter.year_of_observation;
 
   return (
     <ArticleShell collection="observations" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
@@ -39,9 +39,9 @@ export default function ObservationDetail({ segments, frontmatter, html, toc, ov
             {year != null && <span>· Observed {String(year)}</span>}
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">{title as string}</h1>
-          <ExampleBanner example={frontmatter.example} />
+          <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
-          <Summary summary={frontmatter.summary} />
+          <Summary summary={frontmatter.description} />
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
 
