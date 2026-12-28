@@ -32,7 +32,8 @@ import PlainPageLayout from '@/components/layouts/PlainPageLayout';
 import CollectionIndexLayout from '@/components/layouts/CollectionIndexLayout';
 import LicenseBadge from '@/components/LicenseBadge';
 import WantedPage from '@/components/layouts/WantedPage';
-import HomesLine from '@/components/HomesLine';
+import EntryBlock from '@/components/EntryBlock';
+import ContributeCallout from '@/components/sections/ContributeCallout';
 import UmbrellaLandingLayout from '@/components/layouts/UmbrellaLandingLayout';
 import WikiArticle from '@/components/layouts/WikiArticle';
 import JournalEntry from '@/components/layouts/JournalEntry';
@@ -329,6 +330,17 @@ export default async function CatchAll({ params }: PageProps) {
         toc={parsed.rendered.toc}
         prev={prev}
         next={next}
+        footer={
+          <>
+            <EntryBlock frontmatter={mergedFrontmatter} />
+            <ContributeCallout
+              compact
+              body="These docs are open."
+              editUrl={editUrlForContentFile(resolved.filepath)}
+              discord={(typeof mergedFrontmatter.discord === 'string' ? mergedFrontmatter.discord : undefined) ?? discordKeyForArea(slug)}
+            />
+          </>
+        }
       >
         <h1 className="text-3xl font-bold text-gray-900 mb-6">{title}</h1>
         <DraftBanner stage={mergedFrontmatter.stage} status={mergedFrontmatter.status} />
@@ -336,7 +348,6 @@ export default async function CatchAll({ params }: PageProps) {
           className="prose prose-slate max-w-none"
           dangerouslySetInnerHTML={{ __html: parsed.rendered.html }}
         />
-        <HomesLine path={url} editUrl={editUrlForContentFile(resolved.filepath)} />
       </DocLayout>
     );
   }

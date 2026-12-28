@@ -37,7 +37,7 @@ export default function WorkDetail({ segments, frontmatter, html, toc, overlay, 
   const otherVersions = (work?.versions ?? []).filter(v => v !== shownVersion);
 
   return (
-    <ArticleShell collection="works" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="works" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <div className="not-prose mb-3 flex flex-wrap items-baseline gap-x-3 text-xs uppercase tracking-wide text-gray-500">
@@ -49,7 +49,6 @@ export default function WorkDetail({ segments, frontmatter, html, toc, overlay, 
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
           <Summary summary={frontmatter.description} />
           <PeopleList label="By" slugs={frontmatter.authors} />
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
           {isReport(frontmatter) && (
             <div className="mt-2">
               <CollectionRefList label="Tests" collection="hypotheses" slugs={frontmatter.hypotheses} />

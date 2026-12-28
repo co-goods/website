@@ -121,11 +121,45 @@ function fromLegacy(legacy) {
   if (filled(fm.coverImage) && !filled(fm.image)) fm.image = { source: fm.coverImage };
   delete fm.coverImage;
 
+  // key_publications: [text] -> known_for: [{ type: text, value }]
+  if (Array.isArray(fm.key_publications) && !filled(fm.known_for)) {
+    fm.known_for = fm.key_publications.filter(filled).map(value => ({ type: 'text', value }));
+  }
+  delete fm.key_publications;
+
+  // contributors: [slug] -> [{ contributor, roles }]; added-by is the writer.
+  const contributors = (Array.isArray(fm.contributors) ? fm.contributors : [])
+    .filter(filled)
+    .map(c => (typeof c === 'string' ? { contributor: c, roles: [] } : c));
+  if (filled(fm['added-by'])) {
+    const writer = contributors.find(c => c.contributor === fm['added-by']);
+    if (writer) writer.roles = [...new Set([...(writer.roles ?? []), 'writer'])];
+    else contributors.push({ contributor: fm['added-by'], roles: ['writer'] });
+  }
+  if (contributors.length) fm.contributors = contributors;
+  else delete fm.contributors;
+  if (filled(fm.added) && !filled(fm.created)) fm.created = fm.added;
+  delete fm['added-by'];
+  delete fm.added;
+
   // The third stage was called `entry` (and before that `published`).
   if (fm.stage === 'entry' || fm.stage === 'published') fm.stage = 'reviewed';
 
   if (template in LEGACY_TEMPLATES) fm.template = LEGACY_TEMPLATES[template];
   delete fm.collection;
+  return fm;
+}
+
+// A date written without quotes is read by YAML as a date, one written with
+// quotes as text. The site gets text either way: `2026-11-01`.
+const DATE_FIELDS = ['created', 'updated', 'published_at', 'issued_at'];
+
+/** @param {Record<string, unknown>} fm */
+function datesAsText(fm) {
+  for (const field of DATE_FIELDS) {
+    const value = fm[field];
+    if (value instanceof Date && !Number.isNaN(value.getTime())) fm[field] = value.toISOString().slice(0, 10);
+  }
   return fm;
 }
 
@@ -140,7 +174,7 @@ function fromLegacy(legacy) {
 export function parseMarkdownFile(raw) {
   const { data, content } = matter(raw);
   const legacy = isLegacy(data);
-  return { frontmatter: legacy ? fromLegacy(data) : data, body: content, legacy };
+  return { frontmatter: datesAsText(legacy ? fromLegacy(data) : { ...data }), body: content, legacy };
 }
 
 /** @type {Map<string, { mtimeMs: number, file: MarkdownFile }>} */

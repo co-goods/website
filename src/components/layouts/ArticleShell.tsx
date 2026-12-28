@@ -3,7 +3,7 @@ import { TocEntry } from '@/lib/markdown';
 import { SectionRenderer } from '@/components/sections/SectionRenderer';
 import type { OverlaySlots } from '@/lib/overlays';
 import ContributeCallout from '@/components/sections/ContributeCallout';
-import HomesLine from '@/components/HomesLine';
+import EntryBlock from '@/components/EntryBlock';
 import { Breadcrumb } from './atoms';
 
 // Two-column shell: main column for header + body, optional right rail for TOC.
@@ -21,6 +21,7 @@ export default function ArticleShell({
   overlay,
   editUrl,
   discord,
+  entry,
 }: {
   collection: string;
   segments: string[];
@@ -30,6 +31,8 @@ export default function ArticleShell({
   overlay?: OverlaySlots | null;
   editUrl?: string;
   discord?: string;
+  // The entry's frontmatter, for the block about the entry at the foot of the page.
+  entry?: Record<string, unknown>;
 }) {
   const showToc = toc && toc.length > 0;
   const showSidebarOverlay = overlay && overlay.sidebar.length > 0;
@@ -47,7 +50,7 @@ export default function ArticleShell({
           {overlay && overlay.bodyBefore.length > 0 && <SectionRenderer sections={overlay.bodyBefore} />}
           {children}
           {overlay && overlay.bodyAfter.length > 0 && <SectionRenderer sections={overlay.bodyAfter} />}
-          <HomesLine path={'/' + segments.join('/')} editUrl={editUrl} />
+          {entry && <EntryBlock frontmatter={entry} />}
           <ContributeCallout editUrl={editUrl} discord={discord} />
         </article>
         {(showToc || showSidebarOverlay) && (

@@ -31,7 +31,7 @@ export default function ObservationDetail({ segments, frontmatter, html, toc, ov
   const year = frontmatter.year_of_observation;
 
   return (
-    <ArticleShell collection="observations" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="observations" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <div className="not-prose mb-3 flex flex-wrap items-baseline gap-x-3 text-xs uppercase tracking-wide text-gray-500">
@@ -45,7 +45,6 @@ export default function ObservationDetail({ segments, frontmatter, html, toc, ov
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
 
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
           <div className="mt-2 space-y-1">
             <SourceList slugs={frontmatter.sources} />

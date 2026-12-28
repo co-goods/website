@@ -8,7 +8,8 @@ import { allGlossaryEntries, getGlossaryEntry } from './glossary';
 import { resolvePublisherRef, LIBRARY_PUBLISHERS_PREFIX } from './refs';
 import { allWorks, isReport, libraryTypeOf, LibraryType, WORK_KIND_LABELS } from './works';
 import { isListed } from './visibility';
-import { hasRole } from './roles';
+import { allRolesOf, hasRole } from './roles';
+import { citedLibrarySlugs } from './derived';
 
 export interface IndexItem {
   url: string;
@@ -67,7 +68,7 @@ function listFolderAsIndex(
   urlPrefix: string,
   title: string,
   description?: string,
-  filter?: (frontmatter: Record<string, unknown>) => boolean,
+  filter?: (frontmatter: Record<string, unknown>, slug: string) => boolean,
 ): IndexData {
   const dir = path.join(CONTENT_ROOT, folder);
   if (!fs.existsSync(dir)) return { title, description, items: [] };
@@ -80,14 +81,14 @@ function listFolderAsIndex(
     const filepath = path.join(dir, file);
     const meta = readMeta(filepath);
     if (!isListed(meta.frontmatter)) continue;
-    if (filter && !filter(meta.frontmatter)) continue;
+    if (filter && !filter(meta.frontmatter, slug)) continue;
     items.push({
       url: `${urlPrefix}/${slug}`,
       slug,
       title: meta.title,
       summary: meta.summary,
       isFeatured: meta.frontmatter.is_featured === true,
-      isCited: meta.frontmatter['is-cited'] === true,
+      isCited: citedLibrarySlugs().has(slug),
     });
   }
 
@@ -277,7 +278,7 @@ export function getResearchReportsIndex(): IndexData {
 // author. /people lists team members.
 export function getResearchAuthorsIndex(): IndexData {
   const description = 'Cited and external authors referenced in Co-Goods research.';
-  const isAuthor = (fm: Record<string, unknown>) => hasRole(fm, 'author');
+  const isAuthor = (fm: Record<string, unknown>, slug: string) => allRolesOf(fm, slug).includes('author');
   const people = listFolderAsIndex(folderOf('people'), urlPrefixOf('people'), 'Authors', description, isAuthor);
   const organisations = listFolderAsIndex(folderOf('organizations'), urlPrefixOf('organizations'), 'Authors', description, isAuthor);
   return {
@@ -294,13 +295,13 @@ export function getLibraryPublishersIndex(): IndexData {
     LIBRARY_PUBLISHERS_PREFIX,
     'Publishers',
     'Organisations that publish works in the library.',
-    fm => Array.isArray(fm.roles) && fm.roles.includes('publisher'),
+    (fm, slug) => allRolesOf(fm, slug).includes('publisher'),
   );
 }
 
-// /research/sources - library entries (books + papers) flagged is-cited: true
+// /research/sources - library entries that one of our entries names in `sources:`
 export function getResearchSourcesIndex(): IndexData {
-  const cited = (fm: Record<string, unknown>) => fm['is-cited'] === true;
+  const cited = (_fm: Record<string, unknown>, slug: string) => citedLibrarySlugs().has(slug);
   const books = listFolderAsIndex(folderOf('books'), urlPrefixOf('books'), '', '', cited);
   const papers = listFolderAsIndex(folderOf('papers'), urlPrefixOf('papers'), '', '', cited);
   const reports = listFolderAsIndex(folderOf('reports'), urlPrefixOf('reports'), '', '', cited);
@@ -386,7 +387,7 @@ export function getLibraryReadingIndex(): IndexData {
         title: meta.title,
         summary: meta.summary,
         isFeatured: fm.is_featured === true,
-        isCited: fm['is-cited'] === true,
+        isCited: citedLibrarySlugs().has(slug),
         typeLabel: label,
         authors: authors.length ? authors : undefined,
         venue,

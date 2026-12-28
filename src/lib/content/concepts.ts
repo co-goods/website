@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { readMarkdownFile } from './reader.mjs';
+import { descriptionOf } from './fields';
 import { CONTENT_ROOT } from './paths';
 import { allWorks } from './works';
 import { isListed } from './visibility';
@@ -58,7 +59,7 @@ function pushRecord(out: RecordRef[], name: CollectionName, filepath: string, ur
     url,
     slug,
     title: titleFrom(data, content, slug),
-    summary: typeof data.description === 'string' ? data.description : undefined,
+    summary: descriptionOf(data),
     collection: name,
     tags: strList(data.tags),
     topics: strList(data.topics),

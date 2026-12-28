@@ -49,7 +49,7 @@ let cache: Map<string, Wanted> | null = null;
 
 // Every rendered record in the content repo, with its URL (unpublished records
 // never count as linking).
-function renderedSources(): { url: string; filepath: string }[] {
+export function renderedSources(): { url: string; filepath: string }[] {
   const out: { url: string; filepath: string }[] = [];
   for (const cfg of Object.values(collections)) {
     if (!cfg.folder || cfg.name === 'pages' || cfg.resolver !== 'bare-slug') continue;

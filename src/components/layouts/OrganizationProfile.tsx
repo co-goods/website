@@ -1,7 +1,9 @@
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
 import type { OverlaySlots } from '@/lib/overlays';
-import { firstOfType } from '@/lib/content/fields';
+import { firstOfType, stringList } from '@/lib/content/fields';
+import { allRolesOf } from '@/lib/content/roles';
+import { peopleAffiliatedWith } from '@/lib/content/derived';
 import { DraftBanner, ExampleBanner, LibraryWorksSection, PeopleList, RelevanceSection, TagList } from './atoms';
 
 interface OrganizationProfileProps {
@@ -33,9 +35,10 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
     slug ||
     'Organisation';
 
-  const roles = Array.isArray(frontmatter.roles)
-    ? frontmatter.roles.filter((r): r is string => typeof r === 'string' && !!r)
-    : [];
+  const roles = allRolesOf(frontmatter, slug);
+  // The people whose affiliations name this organisation, and any that an entry
+  // in the earlier shape lists itself.
+  const people = [...new Set([...stringList(frontmatter.people), ...peopleAffiliatedWith(slug)])];
   const aliases = Array.isArray(frontmatter.aliases)
     ? frontmatter.aliases.filter((a): a is string => typeof a === 'string' && !!a)
     : [];
@@ -46,7 +49,7 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
 
 
   return (
-    <ArticleShell collection="organizations" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="organizations" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <div className="not-prose mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-wide text-gray-500">
@@ -81,7 +84,7 @@ export default function OrganizationProfile({ segments, frontmatter, html, toc, 
             </div>
           )}
 
-          <PeopleList label="People" slugs={frontmatter.people} />
+          <PeopleList label="People" slugs={people} />
           <TagList tags={frontmatter.tags} />
 
           <LibraryWorksSection slug={slug} />

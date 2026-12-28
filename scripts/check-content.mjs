@@ -4,7 +4,7 @@
  *
  * Fails the build only on broken structure:
  *   - a file whose frontmatter does not parse as YAML (the file is named)
- *   - `authors:` / `added-by:` slug with no people/ entry (on a library item an
+ *   - `authors:` / `editor:` / `contributors:` slug with no people/ entry (on a library item an
  *     author may also be an organisation)
  *   - a slug used by both a person and an organisation
  *   - `publisher:` slug with no organisation or person entry
@@ -123,8 +123,15 @@ for (const file of records) {
       }
     }
   }
+  // A contributor is a person or an organisation that has an entry.
+  for (const c of Array.isArray(data.contributors) ? data.contributors : []) {
+    const slug = typeof c === 'string' ? c : c && typeof c === 'object' ? c.contributor : undefined;
+    if (typeof slug === 'string' && slug.trim() && !libraryAuthorSlugs.has(slug.trim())) {
+      errors.push(`${rel(file)}: contributors: '${slug}' has no person or organisation entry`);
+    }
+  }
   for (const [field, set, label] of [
-    ['added-by', peopleSlugs, 'person'],
+    ['editor', peopleSlugs, 'person'],
     ['publisher', publisherSlugs, 'organisation or person'],
     ['publication', publicationSlugs, 'publication'],
   ]) {

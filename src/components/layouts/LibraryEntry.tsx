@@ -1,3 +1,4 @@
+import { citedLibrarySlugs } from '@/lib/content/derived';
 import Link from 'next/link';
 import { TocEntry } from '@/lib/markdown';
 import ArticleShell from './ArticleShell';
@@ -8,7 +9,6 @@ import {
   AuthorList,
   DraftBanner,
   ExampleBanner,
-  PeopleList,
   RelatedSection,
   RelevanceSection,
   TagList,
@@ -136,13 +136,13 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
   // license. Rendered as an SPDX chip when set (the library three-layer model).
   const workLicense = typeof frontmatter.work_license === 'string' ? frontmatter.work_license : null;
 
-  const isCited = frontmatter['is-cited'] === true;
+  const isCited = citedLibrarySlugs().has(segments[segments.length - 1] || '');
   const isFeatured = frontmatter.is_featured === true;
   const peerReviewed = frontmatter.is_peer_reviewed === true;
   const openAccess = frontmatter.is_open_access === true;
 
   return (
-    <ArticleShell collection="library" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="library" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <div className="mb-3 not-prose flex flex-wrap items-baseline gap-x-3 text-xs uppercase tracking-wide text-gray-500">
@@ -164,7 +164,6 @@ export default function LibraryEntry({ segments, frontmatter, html, toc, overlay
 
           <AuthorList slugs={frontmatter.authors} />
 
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
           <dl className="not-prose mt-6 mb-6 border-t border-gray-100">
             {publisherRef && (

@@ -5,7 +5,6 @@ import type { OverlaySlots } from '@/lib/overlays';
 import type { GlossaryFacets } from '@/lib/content/concepts';
 import { conceptUrl, getGlossaryEntry } from '@/lib/content/glossary';
 import {
-  PeopleList,
   DraftBanner,
   ExampleBanner,
   RelevanceSection,
@@ -265,7 +264,7 @@ export default async function GlossaryTerm({ segments, frontmatter, html, toc, o
   const expandedForm = typeof frontmatter.expanded_form === 'string' ? frontmatter.expanded_form : null;
 
   return (
-    <ArticleShell collection="glossary" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="glossary" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <div className="not-prose mb-3 text-xs uppercase tracking-wide text-gray-500">
@@ -274,7 +273,6 @@ export default async function GlossaryTerm({ segments, frontmatter, html, toc, o
           <h1 className="text-4xl font-bold text-gray-900 mb-6">{name as string}</h1>
           <ExampleBanner example={frontmatter.is_example} />
           <DraftBanner stage={frontmatter.stage} status={frontmatter.status} />
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
           {(expandedForm || aliases.length > 0) && (
             <div className="not-prose mb-6 space-y-1 text-sm text-gray-600">

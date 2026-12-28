@@ -50,7 +50,7 @@ export default function InsightDetail({ segments, frontmatter, html, toc, overla
     'Insight';
 
   return (
-    <ArticleShell collection="insights" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="insights" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <FrontmatterMeta frontmatter={frontmatter} />
@@ -61,7 +61,6 @@ export default function InsightDetail({ segments, frontmatter, html, toc, overla
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
 
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
           <div className="mt-2 space-y-1">
             <CollectionRefList

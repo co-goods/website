@@ -57,7 +57,7 @@ export default function HypothesisDetail({ segments, frontmatter, html, toc, ove
     : null;
 
   return (
-    <ArticleShell collection="hypotheses" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="hypotheses" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <div className="not-prose mb-3 flex flex-wrap items-center gap-x-3 text-xs uppercase tracking-wide text-gray-500">
@@ -76,7 +76,6 @@ export default function HypothesisDetail({ segments, frontmatter, html, toc, ove
 
           <PeopleList label="Authors" slugs={frontmatter.authors} />
 
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
 
           <div className="mt-2 space-y-1">
             <CollectionRefList

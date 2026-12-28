@@ -8,7 +8,8 @@ import { TocEntry } from '@/lib/markdown';
 // The docs shell: a registry-driven sidebar tree on the left, the page's own
 // content in the middle (an article body or an index listing, passed as
 // children), and an optional TOC rail on the right. Breadcrumbs + prev/next
-// are shown when provided (article pages); index/root pages omit them.
+// are shown when provided (article pages); index/root pages omit them. A
+// footer, when given, comes last.
 interface DocLayoutProps {
   tree: DocsTree;
   currentUrl: string;
@@ -16,6 +17,8 @@ interface DocLayoutProps {
   toc?: TocEntry[];
   prev?: DocItem | null;
   next?: DocItem | null;
+  // Shown below previous and next: what is about the page, not part of its text.
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -26,6 +29,7 @@ export default function DocLayout({
   toc,
   prev,
   next,
+  footer,
   children,
 }: DocLayoutProps) {
   const showToc = !!toc && toc.length > 0;
@@ -46,6 +50,7 @@ export default function DocLayout({
           {crumbs && crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} />}
           {children}
           {(prev || next) && <PrevNext prev={prev ?? null} next={next ?? null} />}
+          {footer}
         </article>
 
         {showToc && (

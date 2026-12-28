@@ -39,7 +39,7 @@ export default function JournalEntry({ segments, frontmatter, html, toc, overlay
   const cover = image && typeof image.source === 'string' && image.source.trim() ? image.source : null;
 
   return (
-    <ArticleShell collection="journal" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
+    <ArticleShell entry={frontmatter} collection="journal" segments={segments} toc={toc} overlay={overlay} editUrl={editUrl} discord={discord}
       header={
         <>
           <div className="not-prose mb-3 flex flex-wrap items-baseline gap-x-3 text-xs uppercase tracking-wide text-gray-500">
@@ -56,7 +56,6 @@ export default function JournalEntry({ segments, frontmatter, html, toc, overlay
           )}
           <Summary summary={frontmatter.description} />
           <PeopleList label="By" slugs={frontmatter.authors} />
-          <PeopleList label="Contributed by" slugs={frontmatter.contributors} />
           <TagList tags={frontmatter.tags} />
           <RelatedList entries={frontmatter.related} />
           <LicenseLine license={frontmatter.license} url={frontmatter.license_url} />

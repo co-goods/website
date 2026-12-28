@@ -1,4 +1,5 @@
 import { readMarkdownFile } from '@/lib/content/reader.mjs';
+import { descriptionOf } from '@/lib/content/fields';
 import { enumerateAllParams } from '@/lib/content/enumerate';
 import { resolveUrl } from '@/lib/content/resolver';
 import { allTags, allTopics } from '@/lib/content/glossary';
@@ -61,7 +62,7 @@ export function GET() {
         url,
         title: String(title),
         collection: resolved.kind === 'page' ? resolved.collection.name : undefined,
-        summary: typeof data.description === 'string' ? data.description : undefined,
+        summary: descriptionOf(data),
         tags,
         text: plainText(content).slice(0, 2000),
       });
