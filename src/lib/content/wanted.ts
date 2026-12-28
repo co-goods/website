@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readFrontmatter, readMarkdownFile } from './reader.mjs';
 import { collections, CollectionName } from './collections';
 import { allGlossaryEntries, getGlossaryEntry } from './glossary';
 import { LIBRARY_WANTED_PREFIX, resolveQualifiedRef, resolveRef } from './refs';
@@ -64,7 +64,7 @@ function renderedSources(): { url: string; filepath: string }[] {
   for (const w of allWorks()) out.push({ url: `${collections.works.urlPrefix}/${w.slug}`, filepath: w.filepath });
   return out.filter(s => {
     try {
-      return isRendered(matter(fs.readFileSync(s.filepath, 'utf8')).data);
+      return isRendered(readFrontmatter(s.filepath));
     } catch {
       return false;
     }
@@ -85,7 +85,7 @@ export function wantedMap(): Map<string, Wanted> {
   for (const { url, filepath } of sources) {
     let data: Record<string, unknown>, content: string;
     try {
-      ({ data, content } = matter(fs.readFileSync(filepath, 'utf8')));
+      ({ frontmatter: data, body: content } = readMarkdownFile(filepath));
     } catch {
       continue;
     }
@@ -116,7 +116,7 @@ export function wantedMap(): Map<string, Wanted> {
   for (const { url, filepath } of sources) {
     let data: Record<string, unknown>;
     try {
-      data = matter(fs.readFileSync(filepath, 'utf8')).data;
+      data = readFrontmatter(filepath);
     } catch {
       continue;
     }
@@ -149,7 +149,7 @@ export function renamedMap(): Map<string, string> {
   for (const { url, filepath } of renderedSources()) {
     let data: Record<string, unknown>;
     try {
-      data = matter(fs.readFileSync(filepath, 'utf8')).data;
+      data = readFrontmatter(filepath);
     } catch {
       continue;
     }

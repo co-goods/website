@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readFrontmatter } from './reader.mjs';
 import { CONTENT_ROOT } from './paths';
 
 // Works (/resources/works) are our own heavy pieces: the manifesto and the
@@ -63,13 +63,13 @@ export function allWorks(): Work[] {
     const full = path.join(root, entry);
     if (entry.endsWith('.md')) {
       const slug = entry.replace(/\.md$/, '');
-      works.push({ slug, filepath: full, versions: [], frontmatter: matter(fs.readFileSync(full, 'utf8')).data });
+      works.push({ slug, filepath: full, versions: [], frontmatter: readFrontmatter(full) });
     } else if (fs.statSync(full).isDirectory()) {
       const versions = versionsOf(full);
       const latest = versions[versions.length - 1];
       const filepath = latest ? path.join(full, latest, `${entry}.md`) : '';
       if (!filepath || !fs.existsSync(filepath)) continue;
-      works.push({ slug: entry, filepath, version: latest, versions, frontmatter: matter(fs.readFileSync(filepath, 'utf8')).data });
+      works.push({ slug: entry, filepath, version: latest, versions, frontmatter: readFrontmatter(filepath) });
     }
   }
   return works;

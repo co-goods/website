@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readFrontmatter } from './content/reader.mjs';
 import { CONTENT_ROOT } from './content/paths';
 import { rolesOf } from './content/roles';
 import { isListed } from './content/visibility';
@@ -32,7 +32,7 @@ export function loadPeople(): Person[] {
   return fs
     .readdirSync(PEOPLE_DIR)
     .filter(f => f.endsWith('.md') && !f.startsWith('_') && !f.startsWith('template-'))
-    .map(f => ({ file: f, data: matter(fs.readFileSync(path.join(PEOPLE_DIR, f), 'utf8')).data }))
+    .map(f => ({ file: f, data: readFrontmatter(path.join(PEOPLE_DIR, f)) }))
     .filter(({ data }) => isListed(data))
     .map(({ file, data }) => {
       const slug = str(data.slug) ?? file.replace(/\.md$/, '');

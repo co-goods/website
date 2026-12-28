@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readMarkdownFile } from './reader.mjs';
 import { collections, CollectionConfig } from './collections';
 import { isListed } from './visibility';
 
@@ -43,7 +43,7 @@ function titleCase(leaf: string): string {
 }
 
 function readMeta(filepath: string): { title: string; description?: string; order: number; stage?: string; listed: boolean } {
-  const { data, content } = matter(fs.readFileSync(filepath, 'utf8'));
+  const { frontmatter: data, body: content } = readMarkdownFile(filepath);
   const title =
     (typeof data.title === 'string' && data.title.trim()) ||
     content.split('\n').find(l => l.startsWith('# '))?.replace(/^#\s+/, '').trim() ||

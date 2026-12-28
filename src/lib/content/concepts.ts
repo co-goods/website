@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readMarkdownFile } from './reader.mjs';
 import { CONTENT_ROOT } from './paths';
 import { allWorks } from './works';
 import { isListed } from './visibility';
@@ -48,11 +48,11 @@ function strList(v: unknown): string[] {
 function pushRecord(out: RecordRef[], name: CollectionName, filepath: string, url: string) {
   let parsed;
   try {
-    parsed = matter(fs.readFileSync(filepath, 'utf8'));
+    parsed = readMarkdownFile(filepath);
   } catch {
     return;
   }
-  const { data, content } = parsed;
+  const { frontmatter: data, body: content } = parsed;
   if (!isListed(data)) return;
   const slug = path.basename(filepath, '.md');
   out.push({
@@ -196,7 +196,7 @@ export interface GlossaryFacets {
 
 function readTitle(filepath: string, fallback: string): string {
   try {
-    const { data, content } = matter(fs.readFileSync(filepath, 'utf8'));
+    const { frontmatter: data, body: content } = readMarkdownFile(filepath);
     if (typeof data.title === 'string' && data.title.trim()) return data.title.trim();
     if (typeof data.name === 'string' && data.name.trim()) return data.name.trim();
     const h1 = content.split('\n').find(l => l.startsWith('# '));

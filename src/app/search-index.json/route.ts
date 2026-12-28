@@ -1,5 +1,4 @@
-import fs from 'fs';
-import matter from 'gray-matter';
+import { readMarkdownFile } from '@/lib/content/reader.mjs';
 import { enumerateAllParams } from '@/lib/content/enumerate';
 import { resolveUrl } from '@/lib/content/resolver';
 import { allTags, allTopics } from '@/lib/content/glossary';
@@ -46,7 +45,7 @@ export function GET() {
 
     const url = '/' + slug.join('/');
     try {
-      const { data, content } = matter(fs.readFileSync(resolved.filepath, 'utf8'));
+      const { frontmatter: data, body: content } = readMarkdownFile(resolved.filepath);
       // Archived and unlisted records stay reachable but are not searchable.
       if (!isListed(data)) continue;
       const title =

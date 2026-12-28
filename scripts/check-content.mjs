@@ -25,7 +25,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readMarkdownFile } from '../src/lib/content/reader.mjs';
 
 const CONTENT_ROOT = process.env.CONTENT_DIR
   ? path.resolve(process.env.CONTENT_DIR.replace(/^~(?=$|\/)/, process.env.HOME || ''))
@@ -55,7 +55,7 @@ const parsed = new Map();
 for (const file of walk(CONTENT_ROOT)) {
   if (rel(file).startsWith('templates')) continue;
   try {
-    const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+    const { frontmatter: data, body: content } = readMarkdownFile(file);
     parsed.set(file, { data, content });
   } catch (e) {
     const reason = String(e && e.reason ? e.reason : e && e.message ? e.message : e).split('\n')[0];

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readMarkdownFile } from './content/reader.mjs';
 import { parseSections } from './sectionParser';
 import { renderSectionBody } from './renderSections';
 import { SECTION_SPECS } from '@/components/sections/registry';
@@ -70,7 +70,7 @@ export async function loadOverlay(
   const filepath = path.join(OVERLAYS_ROOT, collectionFolder, `${slug}.md`);
   if (!fs.existsSync(filepath)) return null;
 
-  const { content } = matter(fs.readFileSync(filepath, 'utf8'));
+  const { body: content } = readMarkdownFile(filepath);
   const parsed = parseSections(content, SECTION_SPECS);
   if (!parsed.length) return null;
 

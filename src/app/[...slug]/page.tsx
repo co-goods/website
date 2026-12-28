@@ -1,8 +1,7 @@
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { readFrontmatter, readMarkdownFile } from '@/lib/content/reader.mjs';
 import { resolveUrl } from '@/lib/content/resolver';
 import { isCollectionEnabled, isIndexable, discordKeyForArea } from '@/site.config';
 import { readAndRender, renderMarkdown } from '@/lib/markdown';
@@ -74,7 +73,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   // Archived and `listed: false` records stay reachable but are never indexed.
   if (resolved && (resolved.kind === 'page' || resolved.kind === 'standalone') && resolved.filepath.endsWith('.md')) {
-    const fm = matter(fs.readFileSync(resolved.filepath, 'utf8')).data;
+    const fm = readFrontmatter(resolved.filepath);
     if (!isListed(fm)) return { ...alternates, robots: { index: false, follow: false } };
   }
   if (isIndexable(url)) {
@@ -283,9 +282,9 @@ export default async function CatchAll({ params }: PageProps) {
   // same as the home page - render them through the section pipeline rather
   // than as a markdown article.
   if (resolved.collection.name === 'pages') {
-    const raw = fs.readFileSync(resolved.filepath, 'utf8');
-    const sections = await renderPageSections(raw);
-    const pageLicense = matter(raw).data.license;
+    const page = readMarkdownFile(resolved.filepath);
+    const sections = await renderPageSections(page.body);
+    const pageLicense = page.frontmatter.license;
     return (
       <>
         <SectionRenderer sections={sections} />
